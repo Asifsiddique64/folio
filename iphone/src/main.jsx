@@ -39,6 +39,9 @@ import { openDrive, cloudName } from './cloud'
 import { scopeOf } from './names.js'
 import { fileName } from './titles.js'
 import { pending } from './google.js'
+import { download, opened, start, useControls, useSystem } from './platform.js'
+import { dismiss, useDismiss } from './dismiss.js'
+import { MoreHelp, OpenHelp } from './guides.jsx'
 import './style.css'
 import './books.css'
 
@@ -79,7 +82,7 @@ function App() {
   const destination = useRef({ dir: '' })
   const timer = useRef(),
     input = useRef(),
-    boot = useRef(false)
+    boot = useRef()
   const toast = useCallback((text) => {
     announce(text)
     clearTimeout(timer.current)
@@ -107,6 +110,7 @@ function App() {
           save('last-drive', item)
         } else {
           if (next.info.key !== sample.key) {
+            const list = read('list', [])
             const old = list.find((f) => f.key === next.info.key)
             const entry = {
               ...next.info,
@@ -130,15 +134,15 @@ function App() {
   }
   useEffect(() => {
     if (boot.current) return
-    boot.current = true
     const config = read('drive', null)
     const last = read('last-drive', null)
     const answered = pending()?.answer
-    show(
+    const before =
       last && config && last.scope === scopeOf(config)
         ? last
-        : list.find((p) => p.key === read('last', 'sample')) || sample,
-    ).then(() => answered && open('library'))
+        : list.find((p) => p.key === read('last', 'sample')) || sample
+    boot.current = opened().then((file) => show(file || before))
+    boot.current.then(() => answered && open('library'))
     const retry = () => {
       const config = read('drive', null)
       sendPending(config).catch(() => toast('Some changes are waiting for ' + cloudName(config) + '.'))
@@ -147,6 +151,14 @@ function App() {
     window.addEventListener('online', retry)
     return () => window.removeEventListener('online', retry)
   }, [])
+  // Papers from other apps open one after the other.
+  useSystem({
+    open,
+    toast,
+    show: (file) => {
+      boot.current = boot.current.then(() => show(file))
+    },
+  })
   function browse(options) {
     destination.current = options?.dir !== undefined ? options : {}
     input.current?.click()
@@ -214,14 +226,10 @@ function App() {
 
 function Dialog({ modal, open, children }) {
   const focus = useRef()
+  useDismiss(true, () => open(''))
   useEffect(() => {
     focus.current?.focus()
-    const close = (e) => {
-      if (e.key === 'Escape') open('')
-    }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [open])
+  }, [])
   return (
     <div className="veil" onClick={() => open('')}>
       <section
@@ -274,6 +282,7 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
   }))
   const [player] = useState(() => new Player(update, toast)),
     [picked, pick] = useState(null)
+  useControls({ player, playback, tracks, settings, name: info.name })
   const track = tracks[playback.index]
   // While paused, the sentence that was tapped shows where Play starts.
   const active = playback.playing || picked === track ? track : null
@@ -311,20 +320,18 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
   useEffect(() => {
     const resize = () => side(screen.matches)
     screen.addEventListener('change', resize)
-    const dismiss = (e) => {
+    const moving = (e) => {
       if (/^(?:Page|Arrow|Home|End)/.test(e.key)) stay()
-      if (e.key === 'Escape') {
-        painting(false)
-        search(false)
-        if (!screen.matches) side(false)
-      }
     }
-    window.addEventListener('keydown', dismiss)
+    window.addEventListener('keydown', moving)
     return () => {
       screen.removeEventListener('change', resize)
-      window.removeEventListener('keydown', dismiss)
+      window.removeEventListener('keydown', moving)
     }
   }, [])
+  useDismiss(sidebar && !screen.matches, () => side(false))
+  useDismiss(searching, () => search(false))
+  useDismiss(paint, () => painting(false))
   useEffect(() => {
     const changed = () => select(selectionRange(article.current, blocks))
     document.addEventListener('selectionchange', changed)
@@ -463,22 +470,16 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
     },
     [settings.color, open],
   )
-  function exportNotes() {
-    const file = new Blob(
-      [
-        info.name +
-          '\n\n' +
-          marks
-            .map((m) => 'Page ' + blocks[m.id].page + '\n' + blocks[m.id].text.slice(m.start, m.end))
-            .join('\n\n'),
-      ],
-      { type: 'text/plain' },
+  async function exportNotes() {
+    const quotes = marks.map(
+      (m) => 'Page ' + blocks[m.id].page + '\n' + blocks[m.id].text.slice(m.start, m.end),
     )
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(file)
-    a.download = 'Folio highlights.txt'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+    const text = [info.name, ...quotes].join('\n\n')
+    try {
+      await download(new File([text], 'Folio highlights.txt', { type: 'text/plain' }))
+    } catch (e) {
+      toast(e.message)
+    }
   }
   function find(text, i) {
     const matches = text.trim()
@@ -885,10 +886,7 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
       {modal === 'help' && (
         <Dialog {...{ modal, open }}>
           <h3>Open a paper</h3>
-          <p>
-            Choose Open PDF to import from Files. A new paper is named after its title. Reader adapts
-            text to your screen. PDF keeps the original figures and tables.
-          </p>
+          <OpenHelp />
           <p>
             In PDF, swipe up to go on to the next page. Zoom with two fingers or the plus button. Then
             swipe to the side or drag the bar below the page.
@@ -904,33 +902,14 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
             the sentence is underlined and Play starts from it. Use Contents to start at a section.
             Scanned pages need selectable text for narration.
           </p>
-          <h3>Listen with the screen locked</h3>
-          <p>
-            In Narrator settings, choose LJ, Sarah, Heart or Michael. Under Background play, tap
-            Prepare from here. Keep Folio visible until ready, then tap Play with screen off and
-            lock your phone. Play ready part stops preparation early. Changing papers, voice or
-            speed clears the prepared track.
-          </p>
-          <h3>Folio 1.5 · Library and voices</h3>
-          <p>
-            Open My library to create folders or connect Google Drive or OneDrive. Tap the three dots
-            beside a paper to move, rename or share it. Local edits stay on this device. For
-            cross-device reading, open a paper in the connected library.
-          </p>
-          <p>
-            In Narrator settings, choose Download US voices. Sarah is the neutral US voice. Use LJ or a
-            device voice if playback pauses while preparing longer sentences.
-          </p>
-          <h3>On your iPhone</h3>
-          <p>
-            In Safari, use Share, then Add to Home Screen. Open Folio from that icon before importing
-            papers so your library stays together.
-          </p>
+          <MoreHelp />
         </Dialog>
       )}
     </div>
   )
 }
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') dismiss()
+})
 createRoot(document.getElementById('root')).render(<App />)
-if (import.meta.env.PROD && 'serviceWorker' in navigator)
-  navigator.serviceWorker.register('/sw.js').catch(() => {})
+start()

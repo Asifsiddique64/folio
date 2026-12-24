@@ -28,6 +28,8 @@ Speech
   https://keithito.com/LJ-Speech-Dataset/
 
   ONNX Runtime by Microsoft runs the voices. License: MIT, see ORT-LICENSE.txt.
+  It has parts of others, listed with their licenses at
+  https://github.com/microsoft/onnxruntime/blob/v1.22.0/ThirdPartyNotices.txt
 
 Reader
 
@@ -44,6 +46,11 @@ Windows and Ubuntu
 
   Electron and Chromium. Their licenses are in LICENSE.electron.txt and
   LICENSES.chromium.html.
+
+Android
+
+  The package has all license texts in its folder assets/licenses. The list of
+  ONNX Runtime is ORT-THIRD-PARTY.txt there.
 
 Folio is an independent project. Google and Microsoft have no part in it.
 

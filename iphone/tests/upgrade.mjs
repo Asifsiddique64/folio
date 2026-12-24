@@ -72,7 +72,7 @@ try {
   const old = await data()
   assert.equal(old.reading.highlights.length, 1)
   assert.equal(old.reading.index, 2)
-  root = resolve('dist')
+  root = resolve(process.env.DIST || 'dist')
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready
     const done = new Promise((r) =>

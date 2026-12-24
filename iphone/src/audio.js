@@ -1,7 +1,10 @@
 import { BackgroundTrack } from './background.js'
+import { audioOptions, rendersDevice } from './platform.js'
 
 export const natural = (voice) => ['sarah', 'heart', 'michael'].includes(voice)
-export const synthesized = (voice) => natural(voice) || voice === 'ai' || voice === 'lj'
+const classic = (voice) => voice === 'ai' || voice === 'lj'
+// Whether Folio gets the sound of this voice. Otherwise the phone speaks by itself.
+export const synthesized = (voice) => natural(voice) || classic(voice) || rendersDevice
 // Bound the extra memory and work on phones. 90 s of 24 kHz mono Float32 is about 8.6 MB.
 const aheadSeconds = 90
 const aheadTracks = 24
@@ -165,7 +168,7 @@ export class Player {
     if (!synthesized(this.voice)) return this.deviceSpeak()
     try {
       this.buffering = true
-      this.ctx ??= new AudioContext()
+      this.ctx ??= new AudioContext(audioOptions)
       // Resume synchronously inside the tap, before any network or inference.
       const ctx = this.ctx
       ctx.resume().catch(() => {
@@ -288,7 +291,9 @@ export class Player {
     this.fail(
       natural(this.voice)
         ? 'US voice unavailable. Check the download in Narrator settings or choose LJ.'
-        : 'AI voice unavailable. Try Device voice in Narrator settings.',
+        : classic(this.voice)
+          ? 'AI voice unavailable. Try Device voice in Narrator settings.'
+          : 'Device speech did not start. Try the AI voice.',
     )
   }
   fill() {

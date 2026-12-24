@@ -4,6 +4,8 @@ import {
 } from 'lucide-react'
 import { synthesized } from './audio'
 import { available, installVoicePack, removePack, styles } from './voices'
+import { preparesTrack, useDeviceVoices } from './platform.js'
+import { classicNote, packOffer, packReady } from './guides.jsx'
 
 function clock(value) {
   const secs = Math.floor(value)
@@ -189,20 +191,7 @@ export function SpeechSettings({ settings, change, player, tracks, playback, ope
       update(null)
     }
   }
-  const [voices, setVoices] = useState([])
-  useEffect(() => {
-    const s = window.speechSynthesis
-    const list = () =>
-      setVoices(
-        s
-          ?.getVoices()
-          .filter((v) => v.localService && /^en\b/i.test(v.lang))
-          .sort((a, b) => Number(/^en[-_]US$/i.test(b.lang)) - Number(/^en[-_]US$/i.test(a.lang))) || [],
-      )
-    list()
-    s?.addEventListener('voiceschanged', list)
-    return () => s?.removeEventListener('voiceschanged', list)
-  }, [])
+  const voices = useDeviceVoices()
   return (
     <>
       <label className="row">
@@ -217,21 +206,19 @@ export function SpeechSettings({ settings, change, player, tracks, playback, ope
             </>
           )}
           <option value="device">Device voice · US preferred</option>
-          {voices.map((v, i) => (
-            <option key={i} value={v.voiceURI}>
-              {v.name} ({v.lang})
+          {voices.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.name}
             </option>
           ))}
         </select>
       </label>
-      {tracks.length > 0 && <BackgroundPlay {...{ player, playback, open }} voice={settings.voice} />}
+      {preparesTrack && tracks.length > 0 && (
+        <BackgroundPlay {...{ player, playback, open }} voice={settings.voice} />
+      )}
       <div className="voiceCard">
         <strong>{ready ? 'US voices installed' : 'Natural US voices'}</strong>
-        <p className="note">
-          {ready
-            ? 'For fewer pauses, tap Play, then Pause. Keep Folio open while the time marked “ready” grows. Tap Play again to listen. LJ and device voices start faster.'
-            : 'Get Sarah, Heart and Michael for on-device narration. The 178 MB download comes from Hugging Face. Your papers stay on your device unless you choose to sync.'}
-        </p>
+        <p className="note">{ready ? packReady : packOffer}</p>
         {problem && <p role="alert">{problem}</p>}
         {ready ? (
           <button
@@ -254,9 +241,7 @@ export function SpeechSettings({ settings, change, player, tracks, playback, ope
           </button>
         )}
       </div>
-      {settings.voice === 'ai' && (
-        <p className="note">LJ is the lightweight AI voice. First play downloads about 75 MB.</p>
-      )}
+      {settings.voice === 'ai' && <p className="note">{classicNote}</p>}
       <label className="row">
         Playback speed
         <select value={settings.rate} onChange={(e) => change({ rate: Number(e.target.value) })}>

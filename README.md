@@ -1,6 +1,6 @@
 # Folio
 
-**A PDF reader for research papers, on Windows, Ubuntu and iPhone.**
+**A PDF reader for research papers, on Windows, Ubuntu, iPhone and Android.**
 
 Folio is a multi-platform PDF reader with a particular focus on reading research papers. It turns a paper into comfortable text, reads it aloud with natural voices and keeps your highlights. Link your own Google Drive or OneDrive, and your papers, highlights and reading position are the same on all your devices.
 
@@ -15,7 +15,7 @@ There is no Folio account and no Folio server.
 - **Narrator.** Four English voices read the paper aloud on your own device, also without internet. The narrator leaves out citation numbers, running heads, tables and the reference list. Click a sentence, and it goes on from there.
 - **Highlights.** Mark sentences or passages in four colors and export them as text. Your PDF files stay unchanged.
 - **Library.** Folders, subfolders and search. A new paper is named after its title, not `1234.56789v3.pdf`.
-- **iPhone.** Folio can prepare the rest of a paper in advance, so that you can listen with the screen locked.
+- **Phones.** Listen with the screen locked. On an iPhone, Folio first prepares the rest of the paper for that. On Android you just lock the phone.
 
 | Original pages | Library in Google Drive |
 | --- | --- |
@@ -24,6 +24,10 @@ There is no Folio account and no Folio server.
 | Reading on an iPhone | Listening with the screen locked | Library |
 | --- | --- | --- |
 | ![Reader on an iPhone](docs/images/iphone-reader.png) | ![Narrator settings with background play](docs/images/iphone-listen.png) | ![Library on an iPhone](docs/images/iphone-library.png) |
+
+| Reading on an Android phone | Listening with the screen locked | Original pages |
+| --- | --- | --- |
+| ![Reader on an Android phone](docs/images/android-reader.png) | ![The narrator on the lock screen](docs/images/android-listen.png) | ![A paper in its original layout on an Android phone](docs/images/android-pdf.png) |
 
 ## Get Folio
 
@@ -37,6 +41,8 @@ sudo apt install ./Folio-1.5.0-Ubuntu-x64.deb
 
 The Windows and Ubuntu packages are for 64-bit Intel and AMD processors.
 
+**Android 10 and newer.** Open the [releases](../../releases) on your phone, download `Folio-1.5.0-Android.apk` and tap the file. Android asks whether your browser may install apps. Allow it, go back and choose **Install**. A newer version is installed in the same way and keeps your papers. The [Android guide](android/README.md) has more, also for Samsung phones that block the installation.
+
 **iPhone.** Folio for iPhone is a web app and not in the App Store. Put a build of it on a web address of your own, open that in Safari and choose **Share → Add to Home Screen**. The [iPhone guide](iphone/README.md) explains it.
 
 ## Link your Google Drive or OneDrive
@@ -48,12 +54,13 @@ Folio works without any cloud. To use several devices, open **My library** and c
 | **Windows** | Uses the folder of [Google Drive for desktop](https://www.google.com/drive/download/) | Uses the folder of the OneDrive app |
 | **Ubuntu** | Signs in to Google | Uses a folder that another program keeps in sync |
 | **iPhone** | Signs in to Google | Signs in to Microsoft |
+| **Android** | Signs in to Google | Signs in to Microsoft |
 
 On Windows you only choose the folder. Where Folio signs in by itself, you first create your own client ID at Google or Microsoft. This is needed once, and Folio shows the steps with links. Your files then travel only between your devices and your own cloud storage. The ID, its secret and the sign-in stay on your device.
 
 Your PDFs remain ordinary files in that folder. Highlights and reading positions are small files next to them, in the subfolder `_Folio`.
 
-Guides: [Windows](windows/desktop/Windows.txt) · [Ubuntu](windows/desktop/Ubuntu.txt) · [iPhone](iphone/README.md)
+Guides: [Windows](windows/desktop/Windows.txt) · [Ubuntu](windows/desktop/Ubuntu.txt) · [iPhone](iphone/README.md) · [Android](android/README.md)
 
 ## Good to know
 
@@ -71,7 +78,7 @@ node pc.mjs test
 node pc.mjs desktop
 ```
 
-The last one starts the desktop app with a separate library for testing. `node pc.mjs web` starts the iPhone app in a browser on your computer. [Working on Folio](docs/DEVELOPMENT.md) explains the code, the tests and how to make the packages.
+The last one starts the desktop app with a separate library for testing. `node pc.mjs web` starts the iPhone app in a browser on your computer. [Working on Folio](docs/DEVELOPMENT.md) explains the code, the Android app, the tests and how to make the packages.
 
 ## License
 

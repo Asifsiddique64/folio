@@ -1,4 +1,4 @@
-// Runs the common steps for the desktop app and the iPhone app. Start it with Node from this folder.
+// Runs the common steps for all apps. Start it with Node from this folder.
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const win = join(root, 'windows')
 const web = join(root, 'iphone')
 const desktop = join(win, 'desktop')
+const android = join(root, 'android')
 const node = process.execPath
 const [major, minor] = process.versions.node.split('.').map(Number)
 const env = { ...process.env, ONNXRUNTIME_NODE_INSTALL: 'skip' }
@@ -59,6 +60,16 @@ function buildDesktop() {
   npm(win, 'run', 'build:desktop')
   run(win, node, ['desktop/verify.cjs', 'desktop/reader'])
 }
+function gradle(task) {
+  for (const name of ['JAVA_HOME', 'ANDROID_HOME'])
+    if (!existsSync(env[name] || '')) throw Error('Set ' + name + ', see docs/DEVELOPMENT.md.')
+  // The page and the voices are those of the iPhone app.
+  run(web, node, ['scripts/assets.mjs'])
+  run(web, node, ['node_modules/vite/bin/vite.js', 'build', '--config', '../android/web/vite.config.mjs'])
+  run(android, node, ['scripts/assets.mjs'])
+  if (process.platform === 'win32') run(android, 'cmd.exe', ['/d', '/c', '.\\gradlew.bat', task])
+  else run(android, 'sh', ['gradlew', task])
+}
 function launch() {
   const profile = join(root, '.dev-data', 'desktop')
   mkdirSync(profile, { recursive: true })
@@ -102,8 +113,13 @@ async function main() {
       npm(win, 'run', 'ubuntu')
       run(win, node, ['desktop/verify.cjs', 'release/linux-unpacked/resources/app.asar', 'linux'])
       break
+    case 'android': gradle('installDebug'); break
+    case 'package-android':
+      gradle('assembleRelease')
+      run(android, node, ['scripts/release.mjs'])
+      break
     default:
-      console.log('node pc.mjs setup | test | desktop | web | build-web | preview | package | package-ubuntu')
+      console.log('node pc.mjs setup | test | desktop | web | build-web | preview | package | package-ubuntu |\n  android | package-android')
       if (action) process.exitCode = 1
   }
 }

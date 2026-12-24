@@ -13,7 +13,8 @@ const fields = 'id,name,mimeType,md5Checksum,size,createdTime,parents,trashed'
 const live = 'google'
 const draft = 'google-request'
 
-const redirectUri = () => location.origin + '/auth.html'
+// Where Google sends the browser with its answer, unless `back` is another address.
+const home = () => location.origin + '/auth.html'
 export const validClient = (id) => /^[\w-]+\.apps\.googleusercontent\.com$/.test(id)
 const wait = (ms) => new Promise((done) => setTimeout(done, ms))
 const base64 = (bytes) =>
@@ -40,18 +41,19 @@ async function send(url, options) {
 // request. An installed iPhone app cannot use a popup for this.
 export const pending = () => read(draft, null)
 export const signIn = () => read(draft, null) || read(live, null)
-export async function begin({ clientId, secret, folder }) {
+export async function begin({ clientId, secret, folder, back = home() }) {
   folderNames(folder)
   const verifier = random()
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
-  const asked = { clientId, secret, folder, verifier, challenge: base64(hash), state: random() }
+  const challenge = base64(hash)
+  const asked = { clientId, secret, folder, back, verifier, challenge, state: random() }
   if (!save(draft, asked)) throw Error('Unable to save the sign-in on this device.')
   return address(asked)
 }
-export function address({ clientId, challenge, state }) {
+export function address({ clientId, back = home(), challenge, state }) {
   const query = new URLSearchParams({
     client_id: clientId,
-    redirect_uri: redirectUri(),
+    redirect_uri: back,
     response_type: 'code',
     scope: permission,
     code_challenge: challenge,
@@ -64,7 +66,7 @@ export function address({ clientId, challenge, state }) {
   return 'https://accounts.google.com/o/oauth2/v2/auth?' + query
 }
 export async function finish(answer) {
-  const { clientId, secret, folder, verifier, state } = pending() || {}
+  const { clientId, secret, folder, back = home(), verifier, state } = pending() || {}
   const reply = new URLSearchParams(answer.slice(answer.indexOf('?') + 1).trim())
   if (!state || reply.get('state') !== state)
     throw Error('This answer belongs to another sign-in. Sign in with Google again.')
@@ -79,7 +81,7 @@ export async function finish(answer) {
     code: reply.get('code') || '',
     code_verifier: verifier,
     grant_type: 'authorization_code',
-    redirect_uri: redirectUri(),
+    redirect_uri: back,
   })
   if (!grant.scope?.split(' ').includes(permission))
     throw Error('Allow access to your Google Drive files when Google asks for it.')

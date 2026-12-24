@@ -8,7 +8,7 @@ globalThis.localStorage = {
   setItem: (key, value) => kept.set(key, String(value)),
 }
 globalThis.location = { origin: 'https://folio.example' }
-const { begin, finish, connect, pending, signedIn, forget, GoogleDrive } =
+const { address, begin, finish, connect, pending, signedIn, forget, GoogleDrive } =
   await import('../src/google.js')
 const { read, save } = await import('../src/storage.js')
 
@@ -52,6 +52,17 @@ test('signs in with the reader’s own client and finds or creates the folder', 
   assert.equal(again.rootId, config.rootId)
   await forget()
   assert.equal(signedIn(typed), undefined)
+})
+
+test('the answer can go to another address, as on Android', async () => {
+  const back = 'http://127.0.0.1:40123/auth.html'
+  const url = await begin({ ...typed, back })
+  assert.equal(new URL(url).searchParams.get('redirect_uri'), back)
+  assert.equal(address(pending()), url)
+  assert.equal((await finish(new URL(google.consent(url)).search)).folder, 'Folio')
+  // A sign-in that Folio 1.5.0 started has no such address.
+  const { back: _, ...asked } = (await begin(typed), pending())
+  assert.equal(new URL(address(asked)).searchParams.get('redirect_uri'), 'https://folio.example/auth.html')
 })
 
 test('explains what is missing in the Google setup and keeps what was typed', async () => {

@@ -3,27 +3,12 @@ import workerURL from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { extract } from './paper'
 import { link } from './places'
 import { findTitle } from './titles.js'
+import { systemFonts } from './platform.js'
 import { read } from './storage.js'
+import { store } from './store.js'
 export { read, save } from './storage.js'
 GlobalWorkerOptions.workerSrc = workerURL
 
-let db
-async function store(op, key, file) {
-  db ??= new Promise((ok, no) => {
-    const request = indexedDB.open('folio-papers', 1)
-    request.onupgradeneeded = () => request.result.createObjectStore('files')
-    request.onerror = () => no(request.error)
-    request.onsuccess = () => ok(request.result)
-  })
-  const connection = await db
-  return new Promise((ok, no) => {
-    const tx = connection.transaction('files', op === 'get' ? 'readonly' : 'readwrite')
-    const files = tx.objectStore('files')
-    const request = op === 'put' ? files.put(file, key) : files[op](key)
-    tx.oncomplete = () => ok(request.result)
-    tx.onabort = () => no(tx.error)
-  })
-}
 export const pdfBytes = (key) => store('get', key)
 export const sample = { key: 'sample', name: 'The Cultural Evolution of Humpback Whale Song', pages: 3 }
 export async function remove(key) {
@@ -34,6 +19,7 @@ const openPDF = (data) =>
   getDocument({
     data,
     standardFontDataUrl: location.origin + '/vendor/standard_fonts/',
+    useSystemFonts: systemFonts,
     wasmUrl: location.origin + '/vendor/wasm/',
     cMapUrl: location.origin + '/vendor/cmaps/',
     cMapPacked: true,

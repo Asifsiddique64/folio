@@ -1,0 +1,73 @@
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+// The key that signs a release is private and lies outside of the project files, see
+// docs/DEVELOPMENT.md. Android installs an update only if it has the same key as the installed app.
+def key = new Properties()
+def keyFile = rootProject.file('../keys/android.properties')
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace = 'io.github.asifsiddique64.folio'
+    compileSdk = 37
+    enableKotlin = false
+
+    defaultConfig {
+        minSdk = 29
+        targetSdk = 37
+        versionCode = 10500
+        versionName = '1.5.0'
+        manifestPlaceholders.name = 'Folio'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    // The page and the voices, see scripts/assets.mjs
+    sourceSets {
+        main {
+            assets.directories.add('../generated/assets')
+        }
+    }
+    androidResources {
+        // The voice is read from the package itself.
+        noCompress += 'onnx'
+    }
+    signingConfigs {
+        if (keyFile.exists()) {
+            folio {
+                storeFile = new File(keyFile.parentFile, key.getProperty('file'))
+                storePassword = key.getProperty('password')
+                keyAlias = key.getProperty('alias')
+                keyPassword = key.getProperty('password')
+            }
+        }
+    }
+    buildTypes {
+        // The test version has its own library and can be installed next to the real one.
+        debug {
+            applicationIdSuffix = '.test'
+            manifestPlaceholders.name = 'Folio Test'
+        }
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.findByName('folio') ?: signingConfigs.debug
+        }
+    }
+    lint {
+        warningsAsErrors = true
+    }
+    dependenciesInfo {
+        includeInApk = false
+    }
+}
+
+dependencies {
+    // The same version as in the other apps. The newest ones report to Microsoft how they are used.
+    //noinspection NewerVersionAvailable
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
+}

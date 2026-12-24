@@ -1,0 +1,7 @@
+.gradle/
+build/
+generated/
+release/
+test-results/
+local.properties
+*.log

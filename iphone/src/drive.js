@@ -1,38 +1,15 @@
 // OneDrive for the iPhone and web app through Microsoft Graph. Google Drive is in google.js.
 import { save, deviceId } from './storage.js'
 import { join, place, checkName, scopeOf } from './names.js'
+import { signIn, accessToken } from './microsoft.js'
+export { forget } from './microsoft.js'
 const graph = 'https://graph.microsoft.com/v1.0'
-export const redirectUri = location.origin + '/auth.html'
-const scopes = ['Files.ReadWrite']
-const clients = new Map()
-export function prepare(id) {
-  if (!clients.has(id)) {
-    clients.set(
-      id,
-      import('@azure/msal-browser').then(async ({ PublicClientApplication }) => {
-        const auth = new PublicClientApplication({
-          auth: { clientId: id, authority: 'https://login.microsoftonline.com/common', redirectUri },
-          cache: { cacheLocation: 'localStorage' },
-        })
-        await auth.initialize()
-        return auth
-      }),
-    )
-  }
-  return clients.get(id)
-}
 const folderKey = (dir) => (dir ? dir.split('/').map(encodeURIComponent).join('/') : '')
 export async function connect(clientId, folder) {
   const parts = folder.trim().split('/').filter(Boolean).map(checkName)
   if (parts.at(-1)?.toLowerCase() !== 'folio') parts.push('Folio')
-  const auth = await prepare(clientId)
-  const result = await auth.loginPopup({ scopes, prompt: 'select_account' })
-  const config = {
-    clientId,
-    user: result.account.homeAccountId,
-    username: result.account.username,
-    folder: parts.join('/'),
-  }
+  const { user, username } = await signIn(clientId)
+  const config = { clientId, user, username, folder: parts.join('/') }
   const drive = new Drive(config)
   let root = await drive.json('/me/drive/root')
   for (const name of parts) root = await drive.ensure(root.id, name)
@@ -40,27 +17,11 @@ export async function connect(clientId, folder) {
   config.rootId = root.id
   return config
 }
-export async function forget(config) {
-  const auth = await prepare(config.clientId)
-  const account = auth.getAccount({ homeAccountId: config.user })
-  if (account) await auth.clearCache({ account })
-}
 export class Drive {
-  constructor(config, token) {
+  constructor(config, token = () => accessToken(config)) {
     this.config = config
     this.scope = scopeOf(config)
-    this.getToken =
-      token ||
-      (async () => {
-        const auth = await prepare(config.clientId)
-        const account = auth.getAccount({ homeAccountId: config.user })
-        if (!account) throw Error('Sign in to OneDrive again.')
-        try {
-          return (await auth.acquireTokenSilent({ account, scopes })).accessToken
-        } catch {
-          throw Error('Reconnect OneDrive to resume syncing.')
-        }
-      })
+    this.getToken = token
   }
   async json(path, method = 'GET', body, optional = false, headers = {}) {
     const url = path.startsWith('/') ? graph + path : path

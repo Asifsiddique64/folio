@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same as in iphone/src/style.css -->
+<resources>
+    <color name="teal">#0d7069</color>
+    <color name="day">#ffffff</color>
+    <color name="night">#111918</color>
+    <color name="window">@color/day</color>
+    <bool name="light">true</bool>
+</resources>

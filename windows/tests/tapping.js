@@ -1,7 +1,8 @@
 // The steps of tap.mjs, the same in both projects. They need the sample paper, not yet played.
 import assert from 'node:assert/strict'
 
-export async function tapping(page, { touch = false, sound = true } = {}) {
+// `swipe` moves a finger from one height to another, if the phone can do that itself.
+export async function tapping(page, { touch = false, sound = true, swipe } = {}) {
   const button = (name) => page.getByRole('button', { name, exact: true })
   const click = (name) => button(name).click()
   const position = () => page.getByLabel('Narration position').inputValue()
@@ -148,7 +149,8 @@ export async function tapping(page, { touch = false, sound = true } = {}) {
 
   // Whoever scrolls away to look for a sentence is left alone, until they use the narrator.
   const start = await top()
-  if (touch) {
+  if (swipe) await swipe(480, 100)
+  else if (touch) {
     const finger = await page.context().newCDPSession(page)
     const move = (type, ...ys) =>
       finger.send('Input.dispatchTouchEvent', { type, touchPoints: ys.map((y) => ({ x: 190, y })) })

@@ -15,7 +15,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Share,
   Trash2,
   SlidersHorizontal,
   LoaderCircle,
@@ -23,20 +22,26 @@ import {
 import { read, save, remove, sample, pdfBytes } from './library'
 import { join, leaf, parent, checkName, scopeOf } from './names.js'
 import { openDrive, cloudName, adopt, disconnect } from './cloud'
-import { prepare, connect, redirectUri } from './drive'
+import { connect } from './drive'
+import { prepare } from './microsoft.js'
 import * as google from './google.js'
 import { copyLocal, sendPending } from './sync'
 import { fileName } from './titles.js'
+import { signInGoogle } from './platform.js'
+import { useDismiss } from './dismiss.js'
+import {
+  CopyOnly,
+  emptyLibrary,
+  FileButtons,
+  GoogleAgain,
+  GoogleSteps,
+  MicrosoftSteps,
+} from './guides.jsx'
 
 const compare = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })
 const asPDF = (name) => name.replace(/\.pdf$/i, '') + '.pdf'
 const under = (dir, path) => dir === path || dir.startsWith(path + '/')
 const validId = (id) => /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)
-const Go = ({ to, children }) => (
-  <a href={to} target="_blank" rel="noreferrer">
-    {children}
-  </a>
-)
 function GoogleSetup({ config, action, busy, done }) {
   const typed = google.signIn()
   const [clientId, client] = useState(typed?.clientId || '')
@@ -66,33 +71,7 @@ function GoogleSetup({ config, action, busy, done }) {
     <>
       <details>
         <summary>One-time Google setup</summary>
-        <ol>
-          <li>
-            This is easiest on a computer. Open{' '}
-            <Go to="https://console.cloud.google.com/auth/overview/personal">
-              Google Cloud, Personal mode
-            </Go>{' '}
-            with the Google account that holds your papers. Choose Web application.
-          </li>
-          <li>
-            Add this exact address under Authorized JavaScript origins.{' '}
-            <code>{location.origin}</code> Add this one under Authorized redirect URIs.{' '}
-            <code>{redirectUri}</code> If a field is missing, add its address later under{' '}
-            <Go to="https://console.cloud.google.com/auth/clients">Clients</Go>.
-          </li>
-          <li>
-            Continue, then copy the Client ID and the Client secret. Google shows the secret only once.
-            Keep both for your other devices.
-          </li>
-          <li>
-            Open the{' '}
-            <Go to="https://console.cloud.google.com/apis/library/drive.googleapis.com">
-              Google Drive API
-            </Go>{' '}
-            page, check that the same project is selected, and choose Enable.
-          </li>
-          <li>For a school or work account, your administrator may need to approve this.</li>
-        </ol>
+        <GoogleSteps />
       </details>
       <label>
         Client ID
@@ -129,7 +108,7 @@ function GoogleSetup({ config, action, busy, done }) {
         onClick={() =>
           action(async () => {
             if (ready) return done(await adopt(await google.connect(folder, ready)))
-            location.assign(await google.begin({ clientId, secret, folder }))
+            await signInGoogle({ clientId, secret, folder })
           })
         }
       >
@@ -139,10 +118,7 @@ function GoogleSetup({ config, action, busy, done }) {
       {waiting && (
         <details>
           <summary>Google did not open or did not return here?</summary>
-          <p className="note">
-            Open the <Go to={waiting}>Google sign-in in the browser</Go>. At the end, copy the code shown
-            there, return to Folio and paste it.
-          </p>
+          <GoogleAgain to={waiting} />
           <label>
             Sign-in code
             <input value={code} autoComplete="off" onChange={(e) => paste(e.target.value)} />
@@ -177,24 +153,7 @@ function MicrosoftSetup({ config, action, busy, done }) {
     <>
       <details>
         <summary>One-time Microsoft setup</summary>
-        <ol>
-          <li>
-            In{' '}
-            <Go to="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade">
-              Microsoft Entra
-            </Go>
-            , open App registrations and choose New registration. Name it Folio. Select organizational
-            directories and personal Microsoft accounts.
-          </li>
-          <li>
-            Add this exact redirect URI under Single-page application. <code>{redirectUri}</code>
-          </li>
-          <li>
-            Under API permissions, add Microsoft Graph, Delegated permissions, Files.ReadWrite. Copy the
-            Application (client) ID from Overview. Never enter a secret.
-          </li>
-          <li>For a work account, your administrator may need to approve the registration.</li>
-        </ol>
+        <MicrosoftSteps />
       </details>
       <label>
         Application (client) ID
@@ -279,17 +238,7 @@ function Setup({ config, action, busy, done, cancel, toast, warn }) {
           Disconnect and keep files in {service}
         </button>
       ) : (
-        <>
-          <h3>Only copy a PDF</h3>
-          <p className="note">
-            Install the {service} app on your iPhone and sign in. In Files, open Browse, tap the More
-            menu, then Edit and enable {service}. Choose a PDF from Files to save a local copy. This
-            option does not sync highlights.
-          </p>
-          <button className="row" onClick={() => done('files')}>
-            Choose from Files
-          </button>
-        </>
+        <CopyOnly service={service} choose={() => done('files')} />
       )}
       <button className="row" disabled={busy} onClick={cancel}>
         Back to library
@@ -371,6 +320,16 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
       document.removeEventListener('visibilitychange', tick)
     }
   }, [cloud, drive, setup, !!editor])
+  const stopSetup = () => {
+    settings(false)
+    warn('')
+  }
+  const stopEditing = () => {
+    edit(null)
+    warn('')
+  }
+  useDismiss(setup, stopSetup)
+  useDismiss(!!editor, stopEditing)
   function visit(path) {
     search('')
     select(path)
@@ -442,23 +401,10 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
       visit(removing ? (file?.dir ?? parent(path)) : file ? target : next)
     })
   }
-  async function share(file) {
+  async function pdfOf(file) {
     const bytes = await pdfBytes(file.key)
     if (!bytes) throw Error('No local PDF found.')
-    const pdf = new File([bytes], fileName(file.name), { type: 'application/pdf' })
-    if (navigator.canShare?.({ files: [pdf] })) {
-      try {
-        await navigator.share({ files: [pdf] })
-      } catch (e) {
-        if (e.name !== 'AbortError') throw e
-      }
-    } else {
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(pdf)
-      link.download = pdf.name
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(link.href), 20000)
-    }
+    return new File([bytes], fileName(file.name), { type: 'application/pdf' })
   }
   function done(value) {
     if (value === 'files') {
@@ -488,10 +434,7 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
         {status}
         <Setup
           {...{ config, busy, action, done, toast, warn }}
-          cancel={() => {
-            settings(false)
-            warn('')
-          }}
+          cancel={stopSetup}
         />
       </>
     )
@@ -544,14 +487,7 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
         )}
         {status}
         <div className="actions">
-          <button
-            disabled={busy}
-            type="button"
-            onClick={() => {
-              edit(null)
-              warn('')
-            }}
-          >
+          <button disabled={busy} type="button" onClick={stopEditing}>
             Cancel
           </button>
           <button disabled={busy} className={removing ? 'danger' : 'primary'}>
@@ -560,12 +496,7 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
         </div>
         {file && !cloud && !removing && (
           <>
-            <button type="button" className="row" onClick={() => action(() => share(file))}>
-              <span>
-                <Share />
-                Save PDF to Files
-              </span>
-            </button>
+            <FileButtons send={(way) => action(async () => way(await pdfOf(file)))} />
             {config && (
               <button
                 type="button"
@@ -712,7 +643,7 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
               ? 'No matching papers.'
               : loading
                 ? 'Loading papers…'
-                : 'No papers here yet. Add a PDF from Files.'}
+                : emptyLibrary}
           </p>
         )}
         {rows.map((file) => {

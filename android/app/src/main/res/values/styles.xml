@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Folio" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">@color/teal</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowLightNavigationBar">@bool/light</item>
+        <item name="android:windowLightStatusBar">@bool/light</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

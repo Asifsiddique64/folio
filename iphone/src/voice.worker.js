@@ -1,32 +1,19 @@
 import { phones, phrases } from './pronunciation'
-import { styles, loadModel } from './voices'
+import { styles } from './voices'
 import tokenizer from './kokoro.json'
 import { phonemize } from 'phonemizer'
-import * as ort from 'onnxruntime-web/wasm'
 import config from './voice.json'
+import { runClassic, runNatural, runDevice } from './engine'
 
-const root = new URL('/vendor/', self.location.origin)
-ort.env.wasm.numThreads = 1
-ort.env.wasm.proxy = false
-ort.env.wasm.wasmPaths = {
-  mjs: new URL('ort-wasm-simd-threaded.js', root).href,
-  wasm: new URL('ort-wasm-simd-threaded.wasm', root).href,
-}
-let session
-async function load() {
-  const parts = await Promise.all(
-    [0, 1, 2, 3].map(async (n) => {
-      const res = await fetch(new URL('voice-' + n + '.bin', root))
-      if (!res.ok) throw Error('Unable to load voice')
-      return res.arrayBuffer()
-    }),
-  )
-  const bytes = new Uint8Array(await new Blob(parts).arrayBuffer())
-  return ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], enableCpuMemArena: false })
-}
 const ids = config.phoneme_id_map
+// Adds the silence after a sentence.
+function ending(pcm, hz, rate, pause) {
+  const seconds = pause === 'section' ? 0.44 : pause === 'paragraph' ? 0.31 : 0.145
+  const audio = new Float32Array(pcm.length + Math.round((hz * seconds) / rate))
+  audio.set(pcm)
+  return audio
+}
 async function classic(text, rate, pause) {
-  session ??= await load()
   const phonemes = await phones(text, phonemize)
   const input = [...ids['^'], ...ids['_']]
   for (const c of phonemes.normalize('NFD')) {
@@ -34,56 +21,19 @@ async function classic(text, rate, pause) {
   }
   input.push(...ids['$'])
   const { noise_scale, length_scale, noise_w } = config.inference
-  const out = await session.run({
-    input: new ort.Tensor('int64', BigInt64Array.from(input, BigInt), [1, input.length]),
-    input_lengths: new ort.Tensor('int64', BigInt64Array.of(BigInt(input.length)), [1]),
-    scales: new ort.Tensor(
-      'float32',
-      Float32Array.of(noise_scale * 0.79, (length_scale * 1.105) / rate, noise_w * 0.56),
-      [3],
-    ),
-  })
-  const pcm = out.output.data
+  const pcm = await runClassic(input, [noise_scale * 0.79, (length_scale * 1.105) / rate, noise_w * 0.56])
   let peak = 0.01
   for (const value of pcm) peak = Math.max(peak, Math.abs(value))
   if (!Number.isFinite(peak) || peak < 0.011) throw Error('No speech produced')
   for (let i = 0; i < pcm.length; i++) pcm[i] *= 0.9 / peak
-  const audio = new Float32Array(
-    pcm.length +
-      Math.round((22050 * (pause === 'section' ? 0.44 : pause === 'paragraph' ? 0.31 : 0.145)) / rate),
-  )
-  audio.set(pcm)
-  return audio
+  return ending(pcm, config.audio.sample_rate, rate, pause)
 }
 const vocab = tokenizer.model.vocab
 const sampleRate = 24000
-let embedding
-async function loadStyle(voice, length) {
-  if (!embedding) {
-    const res = await fetch(new URL(styles[voice] + '.bin', root))
-    if (!res.ok) throw Error('Missing US voice')
-    embedding = new Float32Array(await res.arrayBuffer())
-  }
-  const offset = Math.min(509, length) * 256
-  return embedding.slice(offset, offset + 256)
-}
 async function render(phrase, voice, speed) {
   const tokens = Array.from(phrase, (c) => vocab[c]).filter((n) => n > 0)
   if (!tokens.length || tokens.length > 510) throw Error('Unsupported text')
-  session ??= ort.InferenceSession.create(await loadModel(), {
-    executionProviders: ['wasm'],
-    enableCpuMemArena: false,
-  })
-  const model = await session
-  const output = await model.run({
-    input_ids: new ort.Tensor('int64', BigInt64Array.from([0, ...tokens, 0], BigInt), [
-      1,
-      tokens.length + 2,
-    ]),
-    style: new ort.Tensor('float32', await loadStyle(voice, tokens.length), [1, 256]),
-    speed: new ort.Tensor('float32', Float32Array.of(speed), [1]),
-  })
-  return output.waveform.data
+  return runNatural([0, ...tokens, 0], voice, Math.min(509, tokens.length), speed)
 }
 // Leave internal pauses and pitch intact. Normalize only the unused silence at either edge.
 function trim(wave) {
@@ -127,6 +77,14 @@ async function generate({ text, voice, rate, pause }) {
   }
   return data
 }
+async function speak({ text, rate, voice, pause }) {
+  if (Object.hasOwn(styles, voice))
+    return { pcm: await generate({ text, rate, voice, pause }), hz: sampleRate }
+  if (!runDevice || voice === 'ai' || voice === 'lj')
+    return { pcm: await classic(text, rate, pause), hz: config.audio.sample_rate }
+  const { pcm, hz } = await runDevice(text, voice, rate)
+  return { pcm: ending(pcm, hz, rate, pause), hz }
+}
 // Serialize inference, dropping obsolete prefetch jobs after a seek.
 let next,
   busy = false
@@ -135,14 +93,11 @@ self.onmessage = async ({ data }) => {
   if (busy) return
   busy = true
   while (next) {
-    const { id, text, rate, voice, pause } = next
+    const { id, ...sentence } = next
     next = null
     try {
-      const natural = Object.hasOwn(styles, voice)
-      const pcm = natural
-        ? await generate({ text, rate, voice, pause })
-        : await classic(text, rate, pause)
-      self.postMessage({ id, pcm, hz: natural ? sampleRate : config.audio.sample_rate }, [pcm.buffer])
+      const { pcm, hz } = await speak(sentence)
+      self.postMessage({ id, pcm, hz }, [pcm.buffer])
     } catch (e) {
       self.postMessage({ id, error: String(e) })
     }
