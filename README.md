@@ -41,7 +41,7 @@ sudo apt install ./Folio-1.5.0-Ubuntu-x64.deb
 
 The Windows and Ubuntu packages are for 64-bit Intel and AMD processors.
 
-**Android 10 and newer.** Open the [releases](../../releases) on your phone, download `Folio-1.5.0-Android.apk` and tap the file. Android asks whether your browser may install apps. Allow it, go back and choose **Install**. A newer version is installed in the same way and keeps your papers. The [Android guide](android/README.md) has more, also for Samsung phones that block the installation.
+**Android 10 and newer.** Open the [releases](../../releases) on your phone and tap `Folio-1.5.0-Android.apk`. Choose **Download anyway**, then **Open**. The first time, your phone asks whether the browser may install apps. Allow it and choose **Install**. A newer version is installed in the same way and keeps your papers. The [Android guide](android/README.md) explains each step, also for Samsung phones that block the installation.
 
 **iPhone.** Folio for iPhone is a web app and not in the App Store. Put a build of it on a web address of your own, open that in Safari and choose **Share → Add to Home Screen**. The [iPhone guide](iphone/README.md) explains it.
 

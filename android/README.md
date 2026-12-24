@@ -4,9 +4,10 @@ Folio for Android is an ordinary app for phones and tablets with Android 10 or n
 
 ## Install and update
 
-1. Open the [releases](../../../releases) on your phone and download `Folio-1.5.0-Android.apk`.
-2. Tap the finished download. Android asks whether your browser may install apps. Allow it, go back and choose **Install**. If Google Play Protect offers to scan the app first, you can do that.
-3. Open Folio.
+1. Open the [releases](../../../releases) on your phone and tap `Folio-1.5.0-Android.apk`. Chrome warns about every app that does not come from the Play Store. Choose **Download anyway**.
+2. Tap **Open** when the download has finished. You also find the file in the menu of Chrome under **Downloads**.
+3. The first time, your phone asks whether the browser may install apps. Choose **Only this time**. Older versions of Android show **Settings** instead. Tap it, switch on **Allow from this source** and go back.
+4. Choose **Install**, then **Open**. If Google Play Protect offers to scan the app first, you can do that.
 
 Newer Samsung phones may stop the installation with **Auto Blocker**. Switch it off under **Settings → Security and privacy → Auto Blocker**, install Folio and switch it on again. An update of Folio needs the same. [Samsung explains Auto Blocker here](https://www.samsung.com/us/support/answer/ANS10003636).
 
