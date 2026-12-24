@@ -1,0 +1,11 @@
+Folio is a PDF reader for research papers. Its own source code is under the MIT
+License.
+
+It contains eSpeak NG, which is under the GNU General Public License, version 3
+or later. On Ubuntu the text of this license is in
+/usr/share/common-licenses/GPL-3. Because of eSpeak NG, the GPL applies to this
+package as a whole.
+
+All parts, their licenses and the places of their source code are listed in
+/opt/Folio/NOTICE.txt. The license texts are in /opt/Folio/LICENSE.electron.txt,
+/opt/Folio/LICENSES.chromium.html and /opt/Folio/resources/narration.

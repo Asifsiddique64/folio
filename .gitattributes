@@ -1,0 +1,5 @@
+# The same bytes on every system. The Ubuntu package needs the line ends of Unix.
+* text=auto eol=lf
+*.ico binary
+*.pdf binary
+*.png binary

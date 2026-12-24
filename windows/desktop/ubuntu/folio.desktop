@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Folio
+GenericName=PDF Reader
+Comment=Read, annotate and listen to scientific papers
+Exec=/opt/Folio/folio %f
+Icon=folio
+Terminal=false
+StartupNotify=true
+StartupWMClass=folio
+MimeType=application/pdf;
+Categories=Office;Viewer;
+Keywords=PDF;paper;article;journal;highlight;listen;read aloud;

@@ -1,0 +1,22 @@
+# Only these files and folders belong to the project. Everything else that lies next to them
+# is private and stays out, for example notes, backups, voice files and finished packages.
+/*
+!/.gitattributes
+!/.gitignore
+!/LICENSE
+!/README.md
+!/docs/
+!/examples/
+!/iphone/
+!/pc.mjs
+!/windows/
+
+/examples/*
+!/examples/make-test-paper.py
+!/examples/Test-paper.pdf
+
+# Keys, the settings of a web host and local data
+.env*
+.openai/
+.dev-data/
+*.log

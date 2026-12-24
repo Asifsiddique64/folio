@@ -1,0 +1,49 @@
+appId: app.folio.paperreader
+productName: Folio
+directories:
+  output: ../release
+files:
+  - main.cjs
+  - library.cjs
+  - library-ipc.cjs
+  - google.cjs
+  - google/**/*
+  - system.cjs
+  - narrator.cjs
+  - preload.cjs
+  - reader/**/*
+extraFiles:
+  - NOTICE.txt
+asar: true
+npmRebuild: false
+win:
+  icon: folio.ico
+  signExecutable: false
+  artifactName: Folio-${version}-Windows-${arch}.${ext}
+  extraResources:
+    - from: narration/node_modules/onnxruntime-node/bin/napi-v6/win32/x64
+      to: narration/node_modules/onnxruntime-node/bin/napi-v6/win32/x64
+# scripts/ubuntu.mjs makes the package for Ubuntu from this folder.
+linux:
+  target: dir
+  executableName: folio
+  extraResources:
+    - from: narration/node_modules/onnxruntime-node/bin/napi-v6/linux/x64
+      to: narration/node_modules/onnxruntime-node/bin/napi-v6/linux/x64
+nsis:
+  artifactName: Folio-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  createStartMenuShortcut: true
+  createDesktopShortcut: true
+  deleteAppDataOnUninstall: false
+extraResources:
+  - from: narration
+    to: narration
+    filter: ["*"]
+  - from: narration/node_modules
+    to: narration/node_modules
+    filter:
+      - "**/*"
+      - "!onnxruntime-node/bin/**/*"

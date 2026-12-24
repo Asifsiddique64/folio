@@ -1,0 +1,351 @@
+.dialog.shelfDialog {
+  width: min(960px, 94vw);
+  height: min(690px, 91vh);
+  max-height: 91vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.shelfDialog > header {
+  margin: 18px 24px 12px;
+}
+.shelfDialog button {
+  font-size: 14px;
+}
+.shelfActions,
+.shelfActions label,
+.shelfTrail,
+.cloudStrip,
+.branch,
+.allPapers,
+.shelfEmpty {
+  display: flex;
+  align-items: center;
+}
+.shelfActions {
+  gap: 10px;
+  padding: 0 24px 16px;
+}
+.shelfActions label:first-child {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  gap: 10px;
+  background: var(--panel);
+  color: var(--sub);
+}
+.shelfActions input[type='search'] {
+  background: transparent;
+  border: 0;
+  width: 100%;
+  height: 38px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.shelfActions input[type='search']:focus {
+  outline: none;
+}
+.shelfActions label:first-child:focus-within {
+  border-color: var(--teal);
+}
+.shelfActions button,
+.cloudAction {
+  border: 1px solid var(--line);
+  padding: 0 13px;
+}
+.shelfActions .importBtn {
+  font-size: 14px;
+  background: #0b7168;
+  color: white;
+  border-radius: 9px;
+  height: 40px;
+  gap: 6px;
+  font-weight: 620;
+  position: relative;
+  padding: 0 15px;
+}
+.importBtn input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.importBtn:hover {
+  background: #075d56;
+}
+.importBtn:focus-within {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.shelfBody {
+  flex: 1;
+  display: grid;
+  min-height: 0;
+  grid-template-columns: min(29%, 245px) 1fr;
+  border-block: 1px solid var(--line);
+}
+.shelfBody nav {
+  padding: 16px 12px;
+  overflow: auto;
+  min-width: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+.shelfBody nav h3 {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--sub);
+  margin: 23px 0 9px 13px;
+}
+.shelfBody svg,
+.shelfActions svg {
+  height: 18px;
+  width: 18px;
+}
+.allPapers,
+.branch {
+  border-radius: 8px;
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 38px;
+  margin-bottom: 3px;
+}
+.allPapers {
+  padding: 0 12px;
+}
+.allPapers small {
+  margin-left: auto;
+  font-size: 13px;
+}
+.branch button:first-child,
+.branch i {
+  padding: 0;
+  min-width: 25px;
+  flex: none;
+}
+.branch button:first-child svg {
+  width: 15px;
+}
+.branch button:last-child {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 44px;
+  padding: 0 6px 0 1px;
+}
+.branch span,
+.shelfTrail strong,
+.cloudStrip small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.branch:hover {
+  background: var(--hover);
+}
+.shelfBody .chosen,
+.shelfBody .chosen button {
+  background: var(--chosen);
+  color: var(--teal);
+  font-weight: 650;
+}
+.shelfMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.shelfTrail {
+  padding: 7px 15px 7px 22px;
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+}
+.shelfTrail strong {
+  font-size: 15px;
+  margin-right: auto;
+}
+.paperRows {
+  overflow: auto;
+  flex: 1;
+  padding: 0 15px;
+}
+.paperRows .libraryitem {
+  margin: 0;
+  border-top: none;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+  gap: 4px;
+}
+.paperRows .libraryitem button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 15px;
+}
+.paperRows .libraryitem small {
+  margin-top: 3px;
+}
+.paperRows .libraryitem button:first-child svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.paperRows .libraryitem > button:not(:first-child) svg,
+.shelfTrail svg {
+  color: var(--sub);
+}
+.shelfEmpty {
+  flex-direction: column;
+  margin: 30px 0;
+  padding: 15px 20px;
+  color: var(--sub);
+  text-align: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.shelfEmpty strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+.shelfEmpty svg {
+  color: var(--teal);
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+}
+.cloudStrip {
+  padding: 15px 24px;
+  gap: 12px;
+}
+.cloudStrip > svg {
+  width: 23px;
+  height: 23px;
+  color: var(--teal);
+}
+.cloudStrip > div {
+  flex: 1;
+  min-width: 0;
+}
+.cloudStrip strong {
+  font-size: 15px;
+  display: block;
+}
+.cloudStrip small {
+  color: var(--sub);
+  font-size: 13px;
+  display: block;
+  margin-top: 3px;
+}
+.cloudStrip .cloudAction {
+  color: var(--teal);
+  border-color: var(--teal);
+  font-weight: 620;
+  white-space: nowrap;
+}
+.cloudStrip .cloudAction.main {
+  background: #0b7168;
+  color: white;
+}
+.editorShade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #061b2359;
+}
+.shelfEditor {
+  background: var(--page);
+  padding: 22px 25px;
+  border-radius: 17px;
+  width: min(450px, 90%);
+  box-shadow: 0 15px 50px #1027242a;
+}
+.shelfEditor label {
+  font-weight: 540;
+  font-size: 14px;
+  display: block;
+  margin-bottom: 15px;
+}
+.shelfEditor input,
+.shelfEditor select {
+  display: block;
+  background: var(--panel);
+  width: 100%;
+  border: 1px solid var(--line);
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.shelfEditor .actions {
+  margin-top: 22px;
+}
+.shelfEditor .primary {
+  padding-inline: 17px;
+  min-height: 40px;
+}
+.shelfEditor .removeBtn {
+  margin-right: auto;
+  color: #bf4e4e;
+}
+.shelfEditor .removeBtn svg {
+  width: 17px;
+}
+.googleSetup {
+  width: min(600px, 94%);
+  max-height: 95%;
+  overflow: auto;
+}
+.googleSetup details {
+  margin-bottom: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.googleSetup summary {
+  cursor: pointer;
+  font-weight: 620;
+}
+.googleSetup ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+.googleSetup li {
+  margin-bottom: 7px;
+}
+.googleSetup a {
+  color: var(--teal);
+}
+.googleSetup p {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+.googleSetup .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.googleSetup .check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+  accent-color: #0b7168;
+}
+.googleSetup .actions {
+  position: sticky;
+  bottom: -22px;
+  background: var(--page);
+  margin: 0 -25px -22px;
+  padding: 16px 25px 22px;
+}
+.googleSetup .actions span {
+  margin-right: auto;
+  color: var(--sub);
+  font-size: 14px;
+}

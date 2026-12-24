@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Return to Folio</title>
+    <script src="/auth.js" defer></script>
+  </head>
+  <body style="font: 17px/1.5 system-ui; max-width: 480px; margin: 40px auto; padding: 0 20px">
+    <p id="wait">Finishing sign-in…</p>
+    <div id="copy" hidden>
+      <h1 style="font-size: 24px">Almost done</h1>
+      <p>
+        Copy this code and return to Folio. In My library, open the Google Drive settings and paste it
+        there.
+      </p>
+      <textarea
+        id="code"
+        aria-label="Sign-in code"
+        rows="5"
+        readonly
+        style="width: 100%; box-sizing: border-box; font-size: 16px"
+      ></textarea>
+      <button id="take" style="font-size: 17px; padding: 12px 20px; margin-top: 12px">Copy code</button>
+    </div>
+  </body>
+</html>

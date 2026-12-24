@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test-results/
+*.log
+.DS_Store
+.env*
+.cache/
+public/vendor/
+
+# Desktop bundles and local build products
+desktop/reader/
+release/
+
+desktop/narration/

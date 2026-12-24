@@ -1,0 +1,86 @@
+Folio 1.5 for Ubuntu
+
+  The same reader as Folio 1.5 for Windows, with the same voices, highlights,
+  folders and page view. For Ubuntu 22.04, 24.04 and 26.04 on computers with
+  a 64-bit Intel or AMD processor.
+
+Install or update
+
+  Copy Folio-1.5.0-Ubuntu-x64.deb to the Ubuntu computer. Open a terminal in
+  the folder that has the file and run
+
+      sudo apt install ./Folio-1.5.0-Ubuntu-x64.deb
+
+  The ./ before the name is needed. Ubuntu asks for your password and adds a
+  few system files if they are missing. Folio is then among your applications.
+
+  For an update, close Folio and run the same command with the new file. Your
+  papers and highlights stay.
+
+  To remove Folio, run  sudo apt remove folio-paper-reader
+  Your papers and highlights are kept in ~/.config/Folio even then.
+
+Open PDFs with Folio
+
+  Press Ctrl+O in Folio, drop a PDF on the window, or right-click a PDF in
+  Files and choose Open With, Folio. To make this the normal way, switch on
+  Always use for this file type in the same window.
+  In a terminal,  folio paper.pdf  works, too.
+
+Connect Google Drive
+
+  Google has no Drive app for Ubuntu, so Folio signs in to Google by itself.
+  For this it needs a free Google client of your own, like the iPhone app.
+  Folio shows these steps with links under My library (Ctrl+L), Connect
+  Google Drive.
+
+  1. If you have set up Google for the iPhone app, open
+     https://console.cloud.google.com/auth/clients in the same project, choose
+     Create client and then Desktop app. The client of the iPhone app does
+     not work here, but both can be in one project.
+     Otherwise open https://console.cloud.google.com/auth/overview/personal
+     with the Google account that holds your papers and choose Desktop app.
+  2. Google shows a Client ID and a Client secret. Copy both into Folio. The
+     secret is shown only once. Keep it, because your other Ubuntu computers
+     can use the same two values.
+  3. Open https://console.cloud.google.com/apis/library/drive.googleapis.com
+     and choose Enable. Once for all devices is enough.
+  4. In Folio, enter the folder that your other devices use, normally Folio.
+     Leave the box for copying switched on to bring along papers that are
+     already in Folio on this computer.
+  5. Choose Sign in with Google. Your browser opens. Choose the account, allow
+     access and go back to Folio.
+
+  Google grants access to your whole Drive. Folio only uses the folder that
+  you chose. The ID, the secret and the sign-in stay on this computer.
+
+Without a connection
+
+  Papers that you have opened stay on this computer and can be read and heard
+  offline, with their highlights. Other papers need a connection once.
+  Papers that you add offline show Waiting for upload. Folio sends them, and
+  your highlights and progress, as soon as Google Drive answers. My library
+  shows when the folder was last checked and whether changes are waiting.
+
+  Disconnect returns to the library of this computer. Everything stays in
+  Google Drive. The copies on this computer are removed, except those that
+  Google Drive does not have yet.
+
+Use a synced folder instead
+
+  If another program already keeps a folder in sync, for example with
+  OneDrive or Dropbox, choose Use a synced folder in My library and select
+  it. That program must be running. Use one way for all your devices, because
+  Folio does not pass on changes between two services.
+
+Good to know
+
+  The four built-in voices work offline. Voices of the system are not offered,
+  because those of Ubuntu sound much more mechanical.
+  The keys and everything else work as described in Windows.txt from Organize
+  papers on. Removed files go to _Folio/Trash in the library folder, or in
+  Google Drive.
+  The library of this computer is in ~/.config/Folio/Papers. For a backup,
+  close Folio and copy ~/.config/Folio. Its folder Google holds your sign-in,
+  so keep the copy private.
+  If Folio does not start, run  folio  in a terminal to see a message.

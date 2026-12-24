@@ -1,0 +1,157 @@
+Folio 1.5 for Windows x64
+
+What is new in 1.5
+
+  In PDF you can scroll through all pages. At the end of a page the next one
+  follows. The arrows and the page list still go straight to a page.
+  After zooming in, a scroll bar below the page moves it to the side. You
+  can also hold Shift and turn the mouse wheel. The player no longer covers
+  the end of the page.
+  A new paper gets its title as its name instead of the name of the download.
+  Adding a PDF that is already in that folder opens the one that is there.
+
+New in 1.4
+
+  Click a sentence in Reader or PDF to move the narrator there. While it is
+  playing, it goes on from that sentence. While it is paused, the sentence
+  is underlined and Play starts from it.
+  After you scroll, the text stays where it is for a few seconds, so you can
+  look for a sentence while listening.
+
+New in 1.3
+
+  Reader and narrator include the whole paragraph. Earlier versions could
+  leave out its first line or a line in the middle.
+  Google Drive is the first choice for syncing. Folio can copy a OneDrive
+  library to it. OneDrive still works.
+
+Install or update
+
+  Close Folio, then run Folio-Setup-1.5.0-x64.exe using the same Windows
+  account. You can install directly over any earlier version. No uninstall,
+  PDF import or reconnection is needed. Highlights and positions stay on
+  their text. Folio is not signed, so Windows may show a warning. Choose More
+  info, then Run anyway.
+
+  The ZIP is another way to run the same app. Use Extract All, then open
+  Folio.exe in the extracted folder. Keep its files together.
+
+  The installer and ZIP use %APPDATA%\Folio for settings and local data.
+  Upgrading from 1.0 copies papers and highlights into the local library.
+  Upgrading from 1.1 or later reuses the existing files in place.
+
+  For an optional backup, close Folio and copy %APPDATA%\Folio to a safe
+  location outside the program folder. If connected to Google Drive or
+  OneDrive, let sync finish and back up its Folio folder too, including
+  _Folio. Do not remove either data directory when updating.
+
+Choose a narrator
+
+  Open Narrator settings with the sliders beside the playback controls.
+  Sarah is the default for the AI narrator. Heart is more conversational.
+  Michael has a lower voice. LJ is the classic voice from 1.1. If you selected
+  a Windows device voice, your choice is preserved. Choose Sarah to switch.
+  All four built-in voices work offline. The update keeps your previous speed.
+  Start with 1x. Try 0.95x or 0.9x for more time on technical passages.
+
+  A sentence previously split into parts may resume at the start of that
+  sentence. Long or complex passages can take a few seconds to prepare.
+
+Connect Google Drive
+
+  1. Install Google Drive for desktop from google.com/drive/download. Sign
+     in with the same Google account on all devices. Wait until My Drive
+     appears in File Explorer, normally as G:\My Drive.
+  2. In Folio, press Ctrl+L for My library. Choose Connect Google Drive.
+  3. Choose My Drive or a folder in it. Folio creates a Folio subfolder or
+     uses the folder itself if it's already named Folio. Check the displayed
+     path.
+  4. Choose Copy local library to include your existing papers, folders,
+     highlights and progress. Your local library is kept. Use folder only
+     opens the selected library without copying your local papers into it.
+  5. On your other Windows PC, connect to the same folder and choose Use
+     folder only. Open a paper to continue reading or listening from the
+     most recently saved position.
+
+  The folder icon beside Disconnect opens the library in File Explorer.
+  Google Drive handles uploads, downloads and offline changes. Check its
+  icon in the taskbar for sync status or errors. For offline reading,
+  right-click Folio in File Explorer and choose Offline access, then
+  Available offline. Wait for sync to finish before switching computers.
+
+  The iPhone app connects to the same folder. Its setup is explained there
+  under My library, Google Drive, One-time Google setup.
+
+Move from OneDrive to Google Drive
+
+  Start on a PC where all papers are up to date.
+
+  1. Let OneDrive finish syncing. In File Explorer, right-click the Folio
+     folder in OneDrive, choose Always keep on this device and wait until
+     all files are there.
+  2. In My library choose Switch to Google Drive. Select the folder and
+     choose Copy library. Folio copies PDFs, folders, highlights and
+     progress. Everything in OneDrive stays as it is. If Folio cannot read
+     some files, it lists them before it switches.
+  3. Wait until Google Drive has uploaded everything.
+  4. On your other PCs choose Switch to Google Drive, the same folder and
+     Use folder only. Highlights and progress that were saved on such a PC
+     are added when you open the paper there.
+
+  Each device uses one service at a time. Switch all of them, because Folio
+  does not pass on changes between OneDrive and Google Drive.
+
+Use OneDrive instead
+
+  Sign in to OneDrive on Windows and make sure the folder you want is
+  syncing. Choose Connect OneDrive in My library and go on as described for
+  Google Drive. For offline reading, right-click Folio in File Explorer and
+  choose Always keep on this device before going offline.
+
+Organize papers
+
+  Select a folder on the left and choose New folder to nest a subfolder.
+  Use Add PDF or drop a PDF to add it there. All papers searches the whole
+  tree by filename or folder. Open PDF normally adds to the top level.
+  You can also put PDFs and folders directly inside Folio in File Explorer.
+  Choose Refresh library to check for changes immediately.
+
+  Folio names a PDF that you add after the title of the paper. If it finds no
+  clear title, the file keeps its name. Names that you type are kept. Papers
+  that were in the library before 1.5 keep their names, too. To change one,
+  rename it, or select its folder and add the same PDF again.
+
+  Use the icon beside a paper or the pencil beside the current folder to
+  rename or move it. Remove moves a paper or empty folder to _Folio\Trash.
+  To restore it, move the item back out of its trash subfolder in Explorer.
+  Changes in a synced folder carry over to other devices.
+
+  Your PDFs are ordinary files you can open in Google Drive or OneDrive on
+  a phone or web browser. Highlights and progress appear in Folio on Windows
+  and on an iPhone that is connected to the same folder. Keep the _Folio
+  folder with the library. It stores reading data separately, leaving the
+  PDFs unchanged. Identical PDF copies share marks. A modified PDF is
+  treated as a new paper. Anyone with access to the folder can see the files
+  and reading data.
+
+  Disconnect returns to your original local library. It leaves the synced
+  files where they are. It does not copy recent edits to that library.
+  Keep backups of important PDFs and export important highlights.
+
+Read and listen
+
+  Drop a PDF on the window or press Ctrl+O to pick one. Use Ctrl+F to search.
+  Reader adapts the text to your screen. PDF shows the original layout.
+  Scroll to go through the pages. Zoom with the plus and minus buttons, then use
+  the bar below the page, or Shift and the mouse wheel, to move to the side.
+  Scrolling leaves the narrator where it is. The page arrows take it along.
+  Select text in Reader and choose a color, or use Ctrl+H to mark the selection.
+  Turn on the highlighter to click a sentence in Reader or a line in PDF.
+  Select Highlights to revisit passages and export them to a text file.
+  Press Ctrl+Space to play or pause. Choose a heading under Contents to start there.
+  Click a sentence to move the narrator there. In a highlight, click it and choose
+  Listen from here.
+  Use the sliders beside the play button for speed, voice and optional figure titles.
+  The English AI voices work offline. No subscription or API key is needed.
+  Scans need selectable text for narration. Check the original PDF when
+  equations, citations or column order matter.

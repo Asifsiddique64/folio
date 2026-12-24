@@ -1,0 +1,292 @@
+.bookDialog {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-height: min(830px, 92dvh);
+  min-height: min(630px, 87dvh);
+  padding: 20px 21px calc(18px + var(--safe));
+  overflow: hidden;
+}
+.bookDialog header {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.bookDialog button {
+  font-size: 15px;
+  min-height: 42px;
+}
+.bookDialog button:disabled {
+  opacity: 0.58;
+}
+.bookDialog svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.bookDialog .bookTabs,
+.bookButtons,
+.bookSearch,
+.branch,
+.syncLine {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.bookTabs {
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border-radius: 12px;
+}
+.bookTabs button,
+.bookButtons button {
+  flex: 1;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 0;
+}
+.bookTabs button[aria-pressed='true'] {
+  background: var(--page);
+  color: var(--teal);
+  box-shadow: 0 1px 4px #001e2317;
+}
+.bookSearch {
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  gap: 8px;
+  border-radius: 10px;
+  margin: 12px 0 8px;
+  color: var(--sub);
+}
+.bookSearch input,
+.setup input,
+.bookEdit input,
+.bookEdit select {
+  font-size: 16px;
+  width: 100%;
+  height: 44px;
+  color: var(--ink);
+  background: var(--page);
+  min-width: 0;
+}
+.bookSearch input {
+  border: none;
+  outline: 0;
+}
+.bookSearch:focus-within {
+  border-color: var(--teal);
+}
+.bookScroll,
+.setup,
+.bookEdit {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1;
+}
+.bookScroll h3 {
+  font-weight: 620;
+  font-size: 14px;
+  color: var(--sub);
+  margin: 14px 4px 7px;
+  overflow-wrap: anywhere;
+}
+.bookScroll nav {
+  border-bottom: 1px solid var(--line);
+  padding: 3px 0 10px;
+}
+.branch {
+  border-radius: 9px;
+}
+.branch.chosen,
+.branch.chosen button {
+  background: var(--chosen);
+  color: var(--teal);
+  font-weight: 600;
+}
+.branch > i,
+.branch:not(.all) > button:first-child {
+  min-width: 32px;
+  width: 32px;
+  padding: 0;
+}
+.branch > button:first-child svg {
+  width: 16px;
+}
+.branch:not(.all) > button:nth-child(2),
+.branch.all > button {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 10px;
+  font-size: 16px;
+  text-align: left;
+}
+.branch > button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.branch.all small {
+  margin-left: auto;
+  font-size: 14px;
+  padding-right: 4px;
+}
+.branch.all > button {
+  padding-left: 13px;
+}
+.bookScroll .libraryitem {
+  margin: 0;
+  gap: 3px;
+  padding: 4px 0;
+}
+.bookScroll .libraryitem button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 10px 5px;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.bookScroll .libraryitem span {
+  min-width: 0;
+  flex: 1;
+}
+.bookScroll .libraryitem small {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--sub);
+}
+.bookButtons {
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.bookButtons button {
+  min-height: 46px;
+  padding: 0 5px;
+}
+.bookButtons button:first-child {
+  border: 1px solid var(--line);
+  color: var(--teal);
+}
+.setup label,
+.bookEdit label {
+  display: block;
+  font-weight: 550;
+  font-size: 15px;
+  margin: 14px 0;
+}
+.setup input,
+.bookEdit input,
+.bookEdit select {
+  display: block;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+}
+.bookEdit .removeBook,
+.bookError {
+  color: #c04d4d;
+}
+.setup details {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.setup summary,
+.setup a {
+  color: var(--teal);
+  font-weight: 600;
+  cursor: pointer;
+}
+.setup ol {
+  padding-left: 20px;
+}
+.setup code {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  padding: 8px;
+}
+.syncLine span {
+  flex: 1;
+  font-size: 14px;
+  color: var(--sub);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.syncLine + .bookSearch {
+  margin-top: 0;
+}
+.bookDialog .bookError {
+  font-size: 14px;
+  max-height: 84px;
+  overflow: auto;
+}
+.voiceCard {
+  background: var(--panel);
+  padding: 15px;
+  border-radius: 12px;
+  margin: 9px 0;
+}
+.voiceCard p.note {
+  margin: 6px 0 12px;
+}
+.voiceCard button {
+  margin: 0;
+}
+.voiceCard .primary {
+  font-size: 15px;
+}
+.backgroundTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.backgroundTitle svg,
+.backgroundTitle span {
+  color: var(--teal);
+}
+.backgroundTitle span {
+  margin-left: auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.backgroundPlay progress {
+  width: 100%;
+  accent-color: var(--teal);
+  height: 8px;
+  margin-top: 10px;
+}
+.backgroundPlay .textAction {
+  margin-top: 6px;
+}
+.bookEdit .actions {
+  padding: 12px 0;
+  margin-bottom: 10px;
+}
+@media (max-width: 620px) {
+  .bookDialog {
+    height: 92dvh;
+    max-height: 92dvh;
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .bookDialog {
+    padding-inline: 12px;
+  }
+  .bookButtons button,
+  .bookTabs button {
+    font-size: 14px;
+    gap: 4px;
+  }
+}
