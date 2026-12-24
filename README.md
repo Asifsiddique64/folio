@@ -4,7 +4,7 @@
 
 Folio is a multi-platform PDF reader with a particular focus on reading research papers. It turns a paper into comfortable text, reads it aloud with natural voices and keeps your highlights. Link your own Google Drive or OneDrive, and your papers, highlights and reading position are the same on all your devices.
 
-There is no subscription, no Folio account and no Folio server.
+There is no Folio account and no Folio server.
 
 ![Folio on a computer. The narrator reads a sentence aloud, and another one is highlighted.](docs/images/desktop-reader.png)
 

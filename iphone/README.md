@@ -1,6 +1,6 @@
 # Folio for iPhone
 
-Folio for iPhone is a web app for reading scientific papers. It is installed from Safari and not from the App Store. Text extraction and speech run on the device. Papers are stored locally by default. Syncing through Google Drive or OneDrive is optional and uses a sign-in directly from the browser. No speech API or subscription is required.
+Folio for iPhone is a web app for reading scientific papers. It is installed from Safari and not from the App Store. Text extraction and speech run on the device. Papers are stored locally by default. Syncing through Google Drive or OneDrive is optional and uses a sign-in directly from the browser. No speech API is required.
 
 ## Put Folio on the web
 

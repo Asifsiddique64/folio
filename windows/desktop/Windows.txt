@@ -152,6 +152,6 @@ Read and listen
   Click a sentence to move the narrator there. In a highlight, click it and choose
   Listen from here.
   Use the sliders beside the play button for speed, voice and optional figure titles.
-  The English AI voices work offline. No subscription or API key is needed.
+  The English AI voices work offline. No API key is needed.
   Scans need selectable text for narration. Check the original PDF when
   equations, citations or column order matter.
