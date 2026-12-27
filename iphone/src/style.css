@@ -1057,8 +1057,7 @@ article span[data-mark] {
   font-weight: 540;
   color: var(--sub);
 }
-.notice,
-.launch {
+.notice {
   position: fixed;
   z-index: 10;
   top: calc(15px + var(--safe-top));
@@ -1072,8 +1071,7 @@ article span[data-mark] {
   font-size: 15px;
   box-shadow: 0 4px 18px #183f3f26;
 }
-.notice:enabled:active,
-.launch:enabled:active {
+.notice:enabled:active {
   transform: translateX(-50%) scale(0.98);
 }
 @media (min-width: 1440px) {

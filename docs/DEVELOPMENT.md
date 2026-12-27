@@ -43,6 +43,7 @@ Connect the test app only to a folder for testing. It changes the files in a rea
 | Topic | Files in `windows/` and in `iphone/` |
 | --- | --- |
 | Window, navigation | `src/main.jsx`, `src/style.css` |
+| Open papers, tabs and full screen | `src/Tabs.jsx`, `src/tabs.css`, `src/Pages.jsx` |
 | Reader and PDF view | `src/Reading.jsx`, `src/Pages.jsx` |
 | Text of a paper and what is read aloud | `src/library.js`, `src/paper.js`, `src/paragraphs.js` |
 | Link between shown text and saved numbers | `src/places.js` |
@@ -89,7 +90,7 @@ A file in `android/web/` replaces the one with the same name in `iphone/src/`. `
 
 These files have to be the same in `windows/` and `iphone/`, because both apps read each other's highlights and positions:
 
-- in `src/`: `paper.js`, `paragraphs.js`, `places.js`, `records.js`, `passages.js`, `titles.js`, `Reading.jsx`, `Pages.jsx`
+- in `src/`: `paper.js`, `paragraphs.js`, `places.js`, `records.js`, `passages.js`, `titles.js`, `Reading.jsx`, `Pages.jsx`, `Tabs.jsx`, `tabs.css`
 - in `tests/`: `paragraphs.test.js`, `titles.test.js`, `tapping.js`, `paging.js`
 
 `windows/desktop/google/google.js`, `windows/desktop/google/names.js` and `windows/tests/google-fake.js` are copies of files in `iphone/`. A unit test compares them. Change the original, then copy it.
@@ -121,6 +122,8 @@ Never put a client ID, a secret, a token, a signing key or the address of a priv
 **Clicks in the text.** `trackAt` in `passages.js` finds the sentence for a place in the text. `useTap` in `Reading.jsx` decides which clicks are meant for the narrator. A click that removes a selection or brings the window to the front is not. With a mouse it waits 250 ms, because a double click selects a word. In the PDF view, text that is not read aloud lies below the other lines, or a small exponent could catch the clicks for its line.
 
 **Pages of the PDF view.** `Pages.jsx` has a frame for every page and fills only those near the view. `showPage` scrolls to a page or a paragraph, and exactly this place is saved. After other scrolling it is the page that shows the largest part of itself. `corner` is the place that stays when the pages change their size. The browser can report a movement before the new size is known, so `scrolled` compares the size first. Phones hide scroll bars, so `SideBar` draws one for the sideways direction.
+
+**Open papers.** `usePapers` queues file imports and keeps one tab per reading record. Only the active tab mounts a workspace. Switching releases the narrator and canvases, and closing a tab releases the PDF.js document. Each tab keeps its view in memory for the session. Only the active paper is reopened after a restart. Full screen keeps the same scroll container and asks the browser or Android to hide system controls where possible.
 
 **Names of papers.** `findTitle` in `titles.js` looks for the largest text on the first three pages. Names of journals, labels and cover pages are left out. The title stored in the PDF is used if the page shows it, too. `fileName` makes a name that Windows and both cloud services accept.
 
@@ -155,6 +158,7 @@ node tests/google.mjs           Google Drive for desktop and the switch from One
 node tests/ubuntu.mjs           Google Drive on Ubuntu, also on Windows
 node tests/tap.mjs              clicks on sentences, highlights and lines
 node tests/pages.mjs            scrolling, zooming and turning pages
+node tests/tabs.mjs             tabs, full screen, shortcuts, multi-file launch and drop
 node tests/voices.mjs           the voices
 node tests/listen-desktop.mjs   the whole sample paper
 ```
@@ -169,7 +173,7 @@ URL=http://127.0.0.1:4437/ TEST_PDF=../examples/Test-paper.pdf node tests/browse
 
 In PowerShell, set the two values first with `$env:URL = "…"` and `$env:TEST_PDF = "…"`.
 
-The others are `tap`, `pages`, `mobile` (library), `google`, `drive` (OneDrive), `pack` (downloads the voices), `listen` (the whole sample paper) and `upgrade`. The last one needs an older build of the app in `PREVIOUS_DIST` and compares it with `dist`, or with the build in `DIST`.
+The others are `tap`, `pages`, `tabs` (tabs and full screen), `mobile` (library), `google`, `drive` (OneDrive), `pack` (downloads the voices), `listen` (the whole sample paper) and `upgrade`. The last one needs an older build of the app in `PREVIOUS_DIST` and compares it with `dist`, or with the build in `DIST`.
 
 **Android app**, on an emulated phone that is already running. Take a system image with Google APIs, because the tests use its browser and voices. It can run without a window: `emulator -avd NAME -no-window -no-audio`. The tests delete the library of Folio Test and therefore refuse a real phone. Install it first with `node pc.mjs android`.
 

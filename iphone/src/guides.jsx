@@ -108,7 +108,7 @@ export const MoreHelp = () => (
       here. Keep Folio visible until ready, then tap Play with screen off and lock your phone. Play
       ready part stops preparation early. Changing papers, voice or speed clears the prepared track.
     </p>
-    <h3>Folio 1.5 · Library and voices</h3>
+    <h3>Folio 1.6 · Library and voices</h3>
     <p>
       Open My library to create folders or connect Google Drive or OneDrive. Tap the three dots beside a
       paper to move, rename or share it. Local edits stay on this device. For cross-device reading, open

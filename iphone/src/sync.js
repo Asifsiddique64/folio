@@ -111,8 +111,9 @@ export function useProgress(
   toast,
 ) {
   const { shared: sync, places } = paper
+  const returning = useRef(!!paper.view.state)
   const previous = useRef()
-  previous.current ??= places.save(paper.state, figures)
+  previous.current ??= places.save(paper.view.state || paper.state, figures)
   const setting = useRef()
   setting.current = figures
   const { page, anchor, index, highlights } = position
@@ -183,8 +184,8 @@ export function useProgress(
     window.addEventListener('online', refresh)
     document.addEventListener('visibilitychange', refresh)
     window.addEventListener('sync-paper', refresh)
-    // For example highlights from the library that was connected before.
-    if (read(sync.name, null)?.dirty) refresh()
+    // Check for edits made while this tab was in the background.
+    if (returning.current || read(sync.name, null)?.dirty) refresh()
     return () => {
       stopped = true
       clearInterval(timer)

@@ -59,11 +59,7 @@ function earlier(key, scopes) {
 }
 export async function openDesktop(item, report, toast) {
   const { scope, localScope, connected } = await initializeLibrary()
-  if (item.key === sample.key) {
-    const paper = await loadPaper(item, report)
-    save(lastKey(scope), '')
-    return paper
-  }
+  if (item.key === sample.key) return loadPaper(item, report)
   const incoming = item instanceof File
   let rel = item.path
   const file = incoming
@@ -103,7 +99,7 @@ export async function openDesktop(item, report, toast) {
   paper.state = paper.places.show(snapshot(record, paper), read('settings', {}).figures)
   paper.info.path = rel
   paper.sync = { scope, key, record, connected, dirty }
-  if (paper.saved) save(lastKey(scope), rel)
+  if (rel) paper.label = leaf(rel).replace(/\.pdf$/i, '')
   return paper
 }
 
@@ -119,8 +115,9 @@ export function useReadingSync(
   toast,
 ) {
   const { sync, places } = paper
+  const returning = useRef(!!paper.view.state)
   const previous = useRef()
-  previous.current ??= places.save(paper.state, figures)
+  previous.current ??= places.save(paper.view.state || paper.state, figures)
   const setting = useRef()
   setting.current = figures
   const { page, anchor, index, highlights } = position
@@ -211,6 +208,7 @@ export function useReadingSync(
     const timer = setInterval(refresh, 12000)
     window.addEventListener('focus', refresh)
     window.addEventListener('folio-refresh', refresh)
+    if (returning.current) refresh()
     return () => {
       stopped = true
       clearInterval(timer)

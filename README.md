@@ -11,7 +11,8 @@ There is no Folio account and no Folio server.
 ## What it does
 
 - **Reader.** The columns of a paper become one text that fits your screen, in the right order and with a list of its sections.
-- **PDF.** The original pages with all figures and tables are one click away. Highlights show up in both views.
+- **PDF.** The original pages with all figures and tables are one click away. Highlights show up in both views. Use the diagonal arrows next to Zoom in to go full screen. The arrows at the top right bring the controls back. Where the browser keeps its own bars, the PDF fills the available space.
+- **Tabs.** Choose several files with Open PDF or open papers one at a time from My library. Swipe across the tabs on a phone to see more. Switching tabs pauses narration and keeps each paper’s view, zoom and position. Closing a tab leaves the paper in the library. Folio reopens the last active paper on startup.
 - **Narrator.** Four English voices read the paper aloud on your own device, also without internet. The narrator leaves out citation numbers, running heads, tables and the reference list. Click a sentence, and it goes on from there.
 - **Highlights.** Mark sentences or passages in four colors and export them as text. Your PDF files stay unchanged.
 - **Library.** Folders, subfolders and search. A new paper is named after its title, not `1234.56789v3.pdf`.
@@ -31,17 +32,17 @@ There is no Folio account and no Folio server.
 
 ## Get Folio
 
-**Windows 10 and 11.** Download `Folio-Setup-1.5.0-x64.exe` from the [releases](../../releases) and run it. It is not signed, so Windows may show a warning. Choose **More info → Run anyway**. The ZIP file has the same program without an installer.
+**Windows 10 and 11.** Download `Folio-Setup-1.6.0-x64.exe` from the [releases](../../releases) and run it. It is not signed, so Windows may show a warning. Choose **More info → Run anyway**. The ZIP file has the same program without an installer.
 
-**Ubuntu 22.04, 24.04 and 26.04.** Download `Folio-1.5.0-Ubuntu-x64.deb` from the [releases](../../releases). Open a terminal in the folder that has it and run:
+**Ubuntu 22.04, 24.04 and 26.04.** Download `Folio-1.6.0-Ubuntu-x64.deb` from the [releases](../../releases). Open a terminal in the folder that has it and run:
 
 ```
-sudo apt install ./Folio-1.5.0-Ubuntu-x64.deb
+sudo apt install ./Folio-1.6.0-Ubuntu-x64.deb
 ```
 
 The Windows and Ubuntu packages are for 64-bit Intel and AMD processors.
 
-**Android 10 and newer.** Open the [releases](../../releases) on your phone and tap `Folio-1.5.0-Android.apk`. Choose **Download anyway**, then **Open**. The first time, your phone asks whether the browser may install apps. Allow it and choose **Install**. A newer version is installed in the same way and keeps your papers. The [Android guide](android/README.md) explains each step, also for Samsung phones that block the installation.
+**Android 10 and newer.** Open the [releases](../../releases) on your phone and tap `Folio-1.6.0-Android.apk`. Choose **Download anyway**, then **Open**. The first time, your phone asks whether the browser may install apps. Allow it and choose **Install**. A newer version is installed in the same way and keeps your papers. The [Android guide](android/README.md) explains each step, also for Samsung phones that block the installation.
 
 **iPhone.** Folio for iPhone is a web app and not in the App Store. Put a build of it on a web address of your own, open that in Safari and choose **Share → Add to Home Screen**. The [iPhone guide](iphone/README.md) explains it.
 

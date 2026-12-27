@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { app, connect, downloads, files, front, inFront, open, paper, picture, press, publish, seen, shell, test, touch, until, wait, write } from './phone.js'
+import { fileURLToPath } from 'node:url'
+import { adb, app, connect, downloads, files, front, inFront, open, paper, picture, press, publish, seen, shell, test, touch, until, wait, write } from './phone.js'
 
 const key = createHash('sha256').update(readFileSync(paper)).digest('hex')
 // The intent of an app that opens or shares a PDF with Folio
@@ -63,6 +64,29 @@ await test('files', 'File picker, names, folders, saving and sharing', async () 
   await click('Remove')
   await click('Remove')
   await until(() => files('papers') === '')
+})
+
+await test('tabs', 'Select several PDFs in the Android file picker', async () => {
+  await publish('Patterns.pdf')
+  const whale = downloads + 'Whale.pdf'
+  adb('push', fileURLToPath(new URL('../../iphone/public/sample.pdf', import.meta.url)), whale)
+  shell('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://' + whale)
+  const { page, click } = await open({ fresh: true })
+  await click('PDF')
+  await click('Next page')
+  await click('Open PDF')
+  await until(() => /documentsui/.test(front()))
+  const [l, t, r, b] = await seen('text="Patterns.pdf"')
+  const point = ((l + r) >> 1) + ' ' + ((t + b) >> 1)
+  shell('input swipe ' + point + ' ' + point + ' 750')
+  await touch('text="Whale.pdf"')
+  await touch('resource-id="com.google.android.documentsui:id/action_menu_select"')
+  await page.getByRole('tab').nth(2).waitFor()
+  await page.getByRole('tab', { name: 'Sample paper' }).click()
+  assert.equal(await page.getByLabel('Page', { exact: true }).inputValue(), '2')
+  await click('Close tab Sample paper')
+  assert.equal(await page.getByRole('tab').count(), 2)
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage['folio:list']).length), 2)
 })
 
 await test('apps', 'PDFs from other apps', async () => {

@@ -14,6 +14,7 @@ export const audioOptions = { latencyHint: 'playback' }
 // Android has no fonts with the widths of Times and Helvetica. Where a PDF does not contain them,
 // they come from the package.
 export const systemFonts = false
+export const systemFullScreen = (active) => java.fullScreen(active)
 
 const root = document.documentElement
 // The space that the status bar, the navigation bar and the camera take, in CSS pixels.

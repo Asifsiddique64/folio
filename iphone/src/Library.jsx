@@ -246,7 +246,7 @@ function Setup({ config, action, busy, done, cancel, toast, warn }) {
     </div>
   )
 }
-export function Library({ paper, list, updateList, browse, open, show, toast }) {
+export function Library({ paper, list, updateList, browse, open, show, editPapers, toast }) {
   const [config, configure] = useState(() => read('drive', null))
   const [cloud, setCloud] = useState(() => !!config && !!paper?.shared)
   const drive = useMemo(() => (config ? openDrive(config) : null), [config])
@@ -390,13 +390,16 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
         saveFolders(localDirs.map(move))
         updateList(list.map((f) => ({ ...f, dir: move(f.dir || '') })))
       }
-      if (
-        removing &&
-        file &&
-        (cloud ? file.id === paper?.shared?.item.id : !paper?.shared && file.key === paper?.info.key)
-      ) {
-        await show(sample)
-      }
+      if (file)
+        editPapers((old) => {
+          const match = cloud
+            ? old.shared?.item.id === file.id
+            : !old.shared && old.info.key === file.key
+          if (!match) return old
+          if (removing) return null
+          if (cloud) old.shared.item = { ...old.shared.item, name: asPDF(name), dir: target }
+          return { ...old, label: name }
+        })
       edit(null)
       visit(removing ? (file?.dir ?? parent(path)) : file ? target : next)
     })
@@ -421,6 +424,7 @@ export function Library({ paper, list, updateList, browse, open, show, toast }) 
     // After another sign-in to the same library, its paper stays open.
     if (value && JSON.stringify(shared?.config) === JSON.stringify(value)) return
     if (!value || shared) save('last-drive', null)
+    editPapers((old) => (old.shared && old.shared.item.scope !== scopeOf(value) ? null : old))
     if (shared) show(sample, { stay: !!value })
   }
   const status = error && (

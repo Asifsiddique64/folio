@@ -1,0 +1,193 @@
+.paperStrip,
+.paperTabs,
+.paperSlot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.paperStrip {
+  flex: none;
+  gap: 4px;
+  padding: 0 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  color: var(--sub);
+}
+.paperTabs {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.paperSlot {
+  flex: 0 1 auto;
+  min-width: 142px;
+  max-width: 238px;
+  border-right: 1px solid var(--line);
+}
+.paperSlot.current {
+  color: var(--teal);
+  background: var(--page);
+  box-shadow: inset 0 -2px currentColor;
+}
+.paperTab {
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  min-height: 43px;
+  border-radius: 0;
+  padding: 0 6px 0 13px;
+  font-size: 13px;
+  gap: 8px;
+}
+.paperTab span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.current .paperTab {
+  font-weight: 680;
+}
+.paperSlot button:focus-visible {
+  outline-offset: -3px;
+}
+.paperSlot svg {
+  width: 16px;
+  height: 16px;
+}
+.closePaper {
+  margin-right: 3px;
+  min-width: 32px;
+  min-height: 32px;
+}
+.emptyReader {
+  display: grid;
+  gap: 14px;
+  place-content: center;
+  justify-items: center;
+  height: 100dvh;
+}
+.emptyReader h1 {
+  margin: 0 0 12px;
+  font: 650 32px/1 var(--serif);
+}
+.emptyReader button {
+  width: 200px;
+}
+@media (max-width: 899px) {
+  .paperStrip {
+    padding: 0;
+  }
+  .paperTabs {
+    flex: 1;
+  }
+  .paperSlot {
+    flex: 1 1 210px;
+    min-width: 160px;
+    max-width: 50%;
+  }
+  .paperSlot:only-child {
+    max-width: 100%;
+  }
+  .paperTab {
+    min-height: 42px;
+    padding-left: 11px;
+  }
+  .paperTab svg {
+    display: none;
+  }
+  .closePaper {
+    margin: 0;
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+@media (max-width: 479px) {
+  .paperTabs {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .paperSlot {
+    min-width: 50%;
+    scroll-snap-align: start;
+  }
+}
+
+/* Keep the same scroll container, including through native full screen transitions. */
+.layout.fullScreen {
+  --beside: 0px;
+  padding-bottom: var(--safe);
+}
+.fullScreen .paperStrip,
+.fullScreen .toolbar,
+.fullScreen .toolrow,
+.fullScreen .narrator,
+.fullScreen .unavailable {
+  display: none;
+}
+.fullScreen .sheets {
+  width: calc(100% * var(--zoom));
+  padding-top: 0;
+  padding-bottom: 65px;
+}
+.fullScreen .sheet {
+  max-width: none;
+}
+.fullScreen .pdfTools,
+.exitFull {
+  position: absolute;
+  z-index: 3;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 18px #091c2233;
+  border-radius: 14px;
+}
+.exitFull {
+  right: 16px;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+}
+.fullScreen .pdfTools {
+  bottom: 22px;
+  inset-inline: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  padding: 3px 6px;
+}
+.pdfTools.quiet:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fullScreen .pdfTools {
+    transition: opacity 0.2s;
+  }
+}
+@media (max-width: 390px) {
+  .paged .pdfTools {
+    gap: 1px;
+  }
+  .paged .pdfTools i {
+    margin-inline: 2px;
+  }
+  .layout:not(.fullScreen) .paged .pdfTools select {
+    max-width: calc(100% - 225px);
+  }
+}
+
+body.dropping::after {
+  content: 'Drop PDFs to open in tabs';
+  position: fixed;
+  inset: 12px;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+  color: var(--teal);
+  background: color-mix(in srgb, var(--page) 94%, transparent);
+  border-radius: 16px;
+  border: 2px dashed var(--teal);
+  z-index: 20;
+  font: 600 28px var(--serif);
+}

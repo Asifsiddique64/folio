@@ -18,10 +18,12 @@ For an update, upload a new build to the same address. At another address the iP
 
 1. Open the address of your Folio in Safari.
 2. Tap Share, Add to Home Screen, enable Open as Web App if offered, and tap Add. Launch Folio from its new icon before importing papers. Safari and the installed app may have separate libraries.
-3. Tap the file with a plus at the top right, or open the menu and choose Open PDF. Select a PDF from Files. Folio names it after the title of the paper.
+3. Tap the file with a plus at the top right, or open the menu and choose Open PDF. Select one or more PDFs from Files. Each opens in a tab. Swipe across the tabs to see more and tap a title to switch papers.
 4. Use Reader for larger reflowed text or PDF to see the original pages. In PDF, swipe up to go through all pages. Zoom with two fingers or the buttons, then swipe to the side or drag the bar below the page. Use the highlighter to tap whole sentences in Reader or lines in PDF. For part of a sentence, select the text in Reader and choose a color. Tap a mark to change it, remove it or listen from there.
 5. Open the menu and select Highlights to return to a passage or export quotes as a text file. Marks remain inside Folio. The original PDF stays unchanged.
 6. Tap Play to hear the title and sections. The narrator reads in English and advances automatically. Tap a sentence in Reader or PDF to move the narrator there. When it is paused, the sentence is underlined and Play starts from it. Tap a section under Contents to start there. Use the sliders beside the play button to choose a voice, change speed, follow along and turn on figure titles.
+
+In **PDF**, tap the diagonal arrows beside Zoom in for full screen. Tap the arrows at the top right to exit. If Safari keeps its bars visible, the PDF fills the space between them.
 
 The first use of the lightweight LJ voice downloads around 75 MB, including a Piper model and ONNX Runtime. A local English device voice can be selected instead. Keep Folio visible for regular playback. The saved position is the current sentence. The timeline shows approximate time. On slower devices the voice can take time to prepare between passages.
 
@@ -35,7 +37,7 @@ The browser caches the app and previously requested speech assets for offline us
 
 ## Updating, voices and folders
 
-If already installed, keep the original icon and open it online. Give the update time to download, close Folio and reopen it. **Menu → Using Folio** then mentions Folio 1.5. Do not delete the app or clear site data to update. The original IndexedDB and local storage keys are retained.
+If already installed, keep the original icon and open it online. Give the update time to download, close Folio and reopen it. **Menu → Using Folio** then mentions Folio 1.6. Do not delete the app or clear site data to update. The original IndexedDB and local storage keys are retained.
 
 In the library, choose a parent and tap **New folder**. Add a paper to the selected folder with **Add PDF**. It is named after its title. If Folio finds no clear title, the file keeps its name. Names that you type are kept. Use the three dots to rename, move, remove, or save a local copy to Files. Removing a local paper deletes its local highlights. Export any highlights you need to keep.
 

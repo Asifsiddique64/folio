@@ -1,15 +1,15 @@
-Folio 1.5 for Ubuntu
+Folio 1.6 for Ubuntu
 
-  The same reader as Folio 1.5 for Windows, with the same voices, highlights,
+  The same reader as Folio 1.6 for Windows, with the same voices, highlights,
   folders and page view. For Ubuntu 22.04, 24.04 and 26.04 on computers with
   a 64-bit Intel or AMD processor.
 
 Install or update
 
-  Copy Folio-1.5.0-Ubuntu-x64.deb to the Ubuntu computer. Open a terminal in
+  Copy Folio-1.6.0-Ubuntu-x64.deb to the Ubuntu computer. Open a terminal in
   the folder that has the file and run
 
-      sudo apt install ./Folio-1.5.0-Ubuntu-x64.deb
+      sudo apt install ./Folio-1.6.0-Ubuntu-x64.deb
 
   The ./ before the name is needed. Ubuntu asks for your password and adds a
   few system files if they are missing. Folio is then among your applications.
@@ -26,6 +26,11 @@ Open PDFs with Folio
   Files and choose Open With, Folio. To make this the normal way, switch on
   Always use for this file type in the same window.
   In a terminal,  folio paper.pdf  works, too.
+
+  Choose several PDFs at once to open them in tabs. Ctrl+Tab and
+  Ctrl+Shift+Tab switch papers. Ctrl+W closes a tab and leaves the paper
+  in your library. In PDF, click the diagonal arrows beside Zoom in for
+  full screen. Press Escape or click the arrows at the top right to return.
 
 Connect Google Drive
 

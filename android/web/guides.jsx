@@ -117,7 +117,7 @@ export const MoreHelp = () => (
       Tap Play and lock your phone. The narrator goes on. Pause it or go to another sentence from the lock
       screen, the notification or a headset. It stops for calls and when you unplug the headset.
     </p>
-    <h3>Folio 1.5 · Library and voices</h3>
+    <h3>Folio 1.6 · Library and voices</h3>
     <p>
       Open My library to create folders or connect Google Drive or OneDrive. Tap the three dots beside a
       paper to move, rename or share it. Local edits stay on this phone. For cross-device reading, open a

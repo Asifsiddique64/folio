@@ -1054,8 +1054,7 @@ article span[data-mark] {
   font-weight: 540;
   color: var(--sub);
 }
-.notice,
-.launch {
+.notice {
   position: fixed;
   z-index: 10;
   top: calc(15px + env(safe-area-inset-top));
@@ -1069,8 +1068,7 @@ article span[data-mark] {
   font-size: 15px;
   box-shadow: 0 4px 18px #183f3f26;
 }
-.notice:enabled:active,
-.launch:enabled:active {
+.notice:enabled:active {
   transform: translateX(-50%) scale(0.98);
 }
 @media (min-width: 1440px) {
@@ -1379,20 +1377,6 @@ main.paged:after {
   }
 }
 
-body.dropping::after {
-  content: 'Drop a PDF to open it';
-  position: fixed;
-  inset: 12px;
-  display: grid;
-  place-content: center;
-  pointer-events: none;
-  color: var(--teal);
-  background: color-mix(in srgb, var(--page) 94%, transparent);
-  border-radius: 16px;
-  border: 2px dashed var(--teal);
-  z-index: 20;
-  font: 600 28px var(--serif);
-}
 .keymap {
   display: grid;
   grid-template-columns: 1fr auto;

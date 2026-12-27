@@ -30,7 +30,8 @@ import { loadPaper, titleOf, sample, save, read } from './library'
 import { playlist } from './paper'
 import { Player } from './audio'
 import { Reader, selectionRange, visible, overlap } from './Reading'
-import { Pages, showPage } from './Pages'
+import { Pages, showPage, useFullScreen } from './Pages'
+import { EmptyReader, PaperTabs, usePapers, usePaperView } from './Tabs'
 import { Narrator, SpeechSettings, Speed } from './Narrator'
 import { joinSentences, restoreTrack, trackAt } from './passages'
 import { Library } from './Library.jsx'
@@ -39,7 +40,7 @@ import { openDrive, cloudName } from './cloud'
 import { scopeOf } from './names.js'
 import { fileName } from './titles.js'
 import { pending } from './google.js'
-import { download, opened, start, useControls, useSystem } from './platform.js'
+import { download, opened, start, useControls, useSystem, systemFullScreen } from './platform.js'
 import { dismiss, useDismiss } from './dismiss.js'
 import { MoreHelp, OpenHelp } from './guides.jsx'
 import './style.css'
@@ -73,8 +74,7 @@ function typedName(old, item, { title, blocks }) {
   return title && given.includes(old?.name) ? '' : old?.name
 }
 function App() {
-  const [paper, setPaper] = useState(null),
-    [list, setList] = useState(() => read('list', []))
+  const [list, setList] = useState(() => read('list', []))
   const [settings, configure] = useState(() => read('settings', defaults))
   const [loading, load] = useState('Opening paper…'),
     [notice, announce] = useState('')
@@ -97,40 +97,42 @@ function App() {
     if (!save('list', next)) throw Error('Could not save your library on this device.')
     setList(next)
   }
-  async function show(item, options = {}) {
-    if (!options.stay) open('')
-    load('Opening PDF…')
-    try {
-      const report = (n, total) => load('Reading page ' + n + ' of ' + total + '…')
-      let next
-      if (item.scope) next = await openShared(item, report, toast)
-      else next = await loadPaper(item, report)
-      if (next.saved) {
-        if (item.scope) {
-          save('last-drive', item)
-        } else {
-          if (next.info.key !== sample.key) {
-            const list = read('list', [])
-            const old = list.find((f) => f.key === next.info.key)
-            const entry = {
-              ...next.info,
-              dir: options.dir ?? old?.dir ?? '',
-              name: typedName(old, item, next) || next.info.name,
-            }
-            updateList([entry, ...list.filter((f) => f.key !== entry.key)])
-          }
-          save('last-drive', null)
-          save('last', next.info.key)
-        }
-      } else toast('Could not save this PDF here. Keep the original to reopen it.')
-      next.session = crypto.randomUUID()
-      setPaper(next)
-    } catch (e) {
-      toast(e.message)
-      open('library')
-    } finally {
-      load('')
+  const tabs = usePapers(readPaper, { open, load, toast })
+  const { paper, show, editPapers } = tabs
+  useEffect(() => {
+    if ((!paper && !boot.current) || (paper && !paper.saved)) return
+    save('last-drive', paper?.shared?.item || null)
+    if (!paper?.shared) save('last', paper?.info.key || sample.key)
+  }, [paper])
+  async function readPaper(item, report, options) {
+    if (options.config) {
+      load('Adding to ' + cloudName(options.config) + '…')
+      if (!(await item.slice(0, 1024).text()).includes('%PDF-')) throw Error('Choose a PDF.')
+      const drive = openDrive(options.config)
+      const title = await titleOf(item)
+      const entry = await drive.upload(options.dir, fileName(title || item.name), item, item.name)
+      item = { ...entry, scope: drive.scope, dir: options.dir }
     }
+    const next = item.scope ? await openShared(item, report, toast) : await loadPaper(item, report)
+    if (!next.saved) toast('Could not save this PDF here. Keep the original to reopen it.')
+    else if (item.scope) next.label = item.name.replace(/\.pdf$/i, '')
+    else if (next.info.key !== sample.key) {
+      const list = read('list', [])
+      const old = list.find((f) => f.key === next.info.key)
+      const entry = {
+        ...next.info,
+        dir: options.dir ?? old?.dir ?? '',
+        name: typedName(old, item, next) || next.info.name,
+      }
+      next.label = entry.name
+      try {
+        updateList([entry, ...list.filter((f) => f.key !== entry.key)])
+      } catch (e) {
+        next.doc.destroy()
+        throw e
+      }
+    }
+    return next
   }
   useEffect(() => {
     if (boot.current) return
@@ -163,44 +165,32 @@ function App() {
     destination.current = options?.dir !== undefined ? options : {}
     input.current?.click()
   }
-  async function imported(file) {
-    const opts = destination.current
-    if (!opts.config) return show(file, opts)
-    load('Adding to ' + cloudName(opts.config) + '…')
-    try {
-      if (!(await file.slice(0, 1024).text()).includes('%PDF-')) throw Error('Choose a PDF.')
-      const drive = openDrive(opts.config)
-      const title = await titleOf(file)
-      const entry = await drive.upload(opts.dir, fileName(title || file.name), file, file.name)
-      await show({ ...entry, scope: drive.scope, dir: opts.dir })
-    } catch (e) {
-      toast(e.message)
-      load('')
-    }
-  }
   return (
     <>
       <input
         type="file"
+        multiple
         ref={input}
         hidden
         accept=".pdf,application/pdf"
         aria-label="Choose PDF"
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          e.target.value = ''
-          if (file) imported(file)
+        onChange={async (e) => {
+          const picker = e.currentTarget
+          const files = Array.from(picker.files)
+          await show(files, destination.current)
+          // WebKit can revoke access to the selected files when the picker is cleared.
+          picker.value = ''
         }}
       />
       {paper && (
         <Workspace
-          key={paper.info.key + (paper.shared?.name || '') + ':' + paper.session}
-          {...{ paper, settings, change, browse, open, modal, toast }}
+          key={paper.id}
+          {...{ paper, tabs, settings, change, browse, open, modal, toast }}
         />
       )}
       {modal === 'library' && (
         <Dialog {...{ modal, open }}>
-          <Library {...{ paper, list, updateList, browse, open, show, toast }} />
+          <Library {...{ paper, list, updateList, browse, open, show, editPapers, toast }} />
         </Dialog>
       )}
       {loading && (
@@ -215,11 +205,7 @@ function App() {
           <X />
         </button>
       )}
-      {!paper && !loading && (
-        <button className="primary launch" onClick={browse}>
-          Open PDF
-        </button>
-      )}
+      {!paper && !loading && !modal && <EmptyReader {...{ browse, open }} />}
     </>
   )
 }
@@ -251,9 +237,12 @@ function Dialog({ modal, open, children }) {
   )
 }
 
-function Workspace({ paper, settings, change, browse, open, modal, toast }) {
-  const { blocks, info, state } = paper
-  const [mode, setMode] = useState(blocks.some(visible) ? 'read' : 'pdf')
+function Workspace({ paper, tabs, settings, change, browse, open, modal, toast }) {
+  const { blocks, info, view } = paper
+  const [state] = useState(view.state || paper.state)
+  const [mode, setMode] = useState(view.mode || (blocks.some(visible) ? 'read' : 'pdf'))
+  const [full, toggleFull] = useFullScreen(systemFullScreen)
+  useDismiss(full, toggleFull)
   const [page, setPage] = useState(state.page),
     [sidebar, side] = useState(screen.matches)
   const [tab, selectTab] = useState('contents'),
@@ -310,13 +299,7 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
     )
     if (resume) player.play()
   }, [tracks, player, state.index, settings.voice, settings.rate])
-  useEffect(
-    () => () => {
-      player.destroy()
-      paper.doc.destroy()
-    },
-    [paper, player],
-  )
+  useEffect(() => () => player.destroy(), [player])
   useEffect(() => {
     const resize = () => side(screen.matches)
     screen.addEventListener('change', resize)
@@ -350,9 +333,11 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
     },
     [blocks, paper],
   )
+  const position = { highlights: marks, index: playback.stored, page, anchor }
+  usePaperView(paper, scroll, mode, position, settings.size)
   useProgress(
     paper,
-    { highlights: marks, index: playback.stored, page, anchor },
+    position,
     settings.figures,
     player,
     mark,
@@ -362,8 +347,11 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
     toast,
   )
   useLayoutEffect(() => {
-    if (resume.current && mode === 'read' && state.anchor) {
-      scrollTo(state.anchor)
+    if (resume.current && mode === 'read') {
+      const reader = view.reader
+      if (reader?.width === article.current.clientWidth && reader.size === settings.size)
+        scroll.current.scrollTop = reader.top
+      else if (state.anchor) scrollTo(state.anchor)
     }
     resume.current = false
   }, [mode, scrollTo, state])
@@ -414,6 +402,7 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
     if (next === mode) return
     if (next === 'read' && !blocks.some(visible))
       return toast('No selectable text was found. Use the original PDF.')
+    if (full) toggleFull()
     setMode(next)
     select(null)
     const target = blocks[anchor] || blocks.find((b) => b.page === page)
@@ -541,8 +530,8 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
     </button>
   )
   return (
-    <div className={'layout ' + (sidebar ? 'expanded' : '')}>
-      {sidebar && <div className="shade" onClick={() => side(false)} />}
+    <div className={'layout ' + (full ? 'fullScreen' : sidebar ? 'expanded' : '')}>
+      {!full && sidebar && <div className="shade" onClick={() => side(false)} />}
       <aside>
         <div className="brand">
           <span>
@@ -658,6 +647,7 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
           else searched.current = -Infinity
         }}
       >
+        <PaperTabs {...{ tabs, browse }} />
         <div className="toolbar">
           <div className="group">
             <button className="mobileOnly" aria-label="Menu" onClick={() => side(true)}>
@@ -766,13 +756,13 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
           </div>
         ) : (
           <Pages
-            {...{ paper, active, annotate, listen, moved }}
+            {...{ paper, active, annotate, listen, moved, full, toggleFull }}
             root={scroll}
             playing={playback.playing}
             number={page}
             change={changePage}
             highlights={marks}
-            painting={paint}
+            painting={paint && !full}
           />
         )}
         <Narrator {...{ player, tracks, playback, settings, open }} />
@@ -890,6 +880,11 @@ function Workspace({ paper, settings, change, browse, open, modal, toast }) {
           <p>
             In PDF, swipe up to go on to the next page. Zoom with two fingers or the plus button. Then
             swipe to the side or drag the bar below the page.
+          </p>
+          <p>
+            Choose one or more PDFs to open them in tabs. Select a title to switch papers, or use
+            the × to close a tab. The paper stays in your library. In PDF, select the diagonal
+            arrows beside Zoom in for full screen. Use the arrows at the top right to exit.
           </p>
           <h3>Mark a passage</h3>
           <p>

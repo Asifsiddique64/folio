@@ -10,6 +10,8 @@ export const rendersDevice = false
 export const audioOptions = undefined
 // Fonts that are missing in a PDF, such as Times and Helvetica, are those of the phone.
 export const systemFonts = true
+// Use the browser's full screen API when available.
+export const systemFullScreen = null
 
 export function start() {
   if (import.meta.env.PROD && 'serviceWorker' in navigator)

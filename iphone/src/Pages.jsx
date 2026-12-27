@@ -1,9 +1,50 @@
 import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Minus, Plus, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Minus, Plus, ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react'
 import { overlap, useTap, visible } from './Reading'
 
 // The PDF view: all pages below each other. Only those near the view are drawn.
+
+// The layout also works on iPhones and embedded browsers without the Fullscreen API.
+export function useFullScreen(system) {
+  const [full, setFull] = useState(false)
+  const root = document.documentElement
+  function toggle() {
+    setFull(!full)
+    if (full || system) return
+    const request = root.requestFullscreen || root.webkitRequestFullscreen
+    try {
+      request?.call(root)?.catch(() => {})
+    } catch {}
+  }
+  useEffect(() => {
+    if (!full) return
+    if (system) {
+      system(true)
+      return () => system(false)
+    }
+    const current = () => document.fullscreenElement || document.webkitFullscreenElement
+    const changed = () => {
+      if (!current()) setFull(false)
+    }
+    const escape = (e) => {
+      if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) setFull(false)
+    }
+    document.addEventListener('fullscreenchange', changed)
+    document.addEventListener('webkitfullscreenchange', changed)
+    window.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('fullscreenchange', changed)
+      document.removeEventListener('webkitfullscreenchange', changed)
+      window.removeEventListener('keydown', escape)
+      if (current() === root) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen
+        exit?.call(document)?.catch(() => {})
+      }
+    }
+  }, [full, system])
+  return [full, toggle]
+}
 
 const sheetsOf = (root) => root.querySelectorAll('.sheet')
 // The index of the page at this height, or of the next one when it is between two.
@@ -46,9 +87,20 @@ export function showPage(root, paper, n, b) {
   root.dispatchEvent(new Event('scroll'))
 }
 
-export const Pages = memo(function Pages({ paper, root, number, change, moved, active, ...rest }) {
-  const { pages, blocks } = paper
-  const [zoom, setZoom] = useState(1)
+export const Pages = memo(function Pages({
+  paper,
+  root,
+  number,
+  change,
+  moved,
+  active,
+  full,
+  toggleFull,
+  ...rest
+}) {
+  const { pages, blocks, view } = paper
+  const [zoom, setZoom] = useState(view.mode === 'pdf' ? view.zoom : 1)
+  const [quiet, hideTools] = useState(false)
   const [near, draw] = useState({ first: number, last: number, wide: 0 })
   // The buttons go to the next quarter.
   const smaller = Math.ceil(zoom * 4 - 1) / 4,
@@ -83,6 +135,7 @@ export const Pages = memo(function Pages({ paper, root, number, change, moved, a
     }
     corner.current = { ...placeAt(0, 0), wide }
     if (wide <= clientWidth) corner.current.left = textStart(paper, corner.current.i + 1)
+    view.corner = corner.current
   }
   // After zooming, or in a window of another size, the same place is in the corner.
   function keep() {
@@ -125,13 +178,43 @@ export const Pages = memo(function Pages({ paper, root, number, change, moved, a
       here.at(-1)
     moved(i + 1, b?.id)
   }
-  useLayoutEffect(() => showPage(root.current, paper, number), [root, paper])
+  useLayoutEffect(() => {
+    view.zoom = zoom
+  }, [view, zoom])
+  useLayoutEffect(() => {
+    if (view.mode === 'pdf' && view.corner) {
+      corner.current = { ...view.corner, wide: 0 }
+      keep()
+    } else showPage(root.current, paper, number)
+    return () => clearTimeout(later.current)
+  }, [root, view])
+  // Keep the exit button available even after the page controls fade away.
   useEffect(() => {
+    if (!full) return
+    const main = root.current.parentElement
+    let timer
+    function reveal() {
+      hideTools(false)
+      clearTimeout(timer)
+      timer = setTimeout(() => hideTools(true), 2600)
+    }
+    reveal()
+    main.addEventListener('pointerdown', reveal)
+    main.addEventListener('pointermove', reveal)
+    main.addEventListener('keydown', reveal)
+    return () => {
+      clearTimeout(timer)
+      main.removeEventListener('pointerdown', reveal)
+      main.removeEventListener('pointermove', reveal)
+      main.removeEventListener('keydown', reveal)
+    }
+  }, [full, root])
+  useLayoutEffect(() => {
     const sized = new ResizeObserver(keep)
     sized.observe(root.current)
     sized.observe(root.current.firstChild)
     return () => sized.disconnect()
-  }, [root, paper])
+  }, [root, view])
   // Two fingers zoom the pages. The browser would enlarge the whole app instead. If that has
   // happened elsewhere, it has to be possible to undo it here.
   useEffect(() => {
@@ -171,8 +254,22 @@ export const Pages = memo(function Pages({ paper, root, number, change, moved, a
   }, [root, paper])
   return (
     <>
-      <div className="pdfTools">
-        <button aria-label="Previous page" disabled={number === 1} onClick={() => change(number - 1)}>
+      {full && (
+        <button
+          className="exitFull"
+          aria-label="Exit full screen"
+          title="Exit full screen"
+          onClick={toggleFull}
+        >
+          <Minimize2 />
+        </button>
+      )}
+      <div className={'pdfTools' + (full && quiet ? ' quiet' : '')}>
+        <button
+          aria-label="Previous page"
+          disabled={number === 1}
+          onClick={() => change(number - 1)}
+        >
           <ChevronLeft />
         </button>
         <select aria-label="Page" value={number} onChange={(e) => change(Number(e.target.value))}>
@@ -199,6 +296,11 @@ export const Pages = memo(function Pages({ paper, root, number, change, moved, a
         <button aria-label="Zoom in" disabled={zoom >= 3} onClick={() => setZoom(larger)}>
           <Plus />
         </button>
+        {!full && (
+          <button aria-label="Full screen" title="Full screen" onClick={toggleFull}>
+            <Maximize2 />
+          </button>
+        )}
       </div>
       <div className="scroll pdf" ref={root} onScroll={scrolled}>
         <div className="sheets" style={{ '--zoom': zoom }}>
@@ -367,7 +469,9 @@ const Page = memo(function Page({
                 key={b.id + '-' + i}
                 data-line={b.id}
                 className={
-                  'line ' + (painting ? 'canMark ' : '') + (here ? (playing ? 'spoken' : 'ready') : '')
+                  'line ' +
+                  (painting ? 'canMark ' : '') +
+                  (here ? (playing ? 'spoken' : 'ready') : '')
                 }
                 style={{
                   left: (l.x * 100) / width + '%',

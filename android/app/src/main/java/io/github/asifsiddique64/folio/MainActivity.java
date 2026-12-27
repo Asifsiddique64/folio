@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -15,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -30,6 +32,7 @@ import android.window.OnBackInvokedDispatcher;
 import android.window.SystemOnBackInvokedCallbacks;
 import io.github.asifsiddique64.folio.Folio.Problem;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.json.JSONException;
@@ -51,6 +54,8 @@ public final class MainActivity extends Activity {
     private long built;
     private boolean visible;
     private boolean layered;
+    private boolean immersive;
+    private int barBehavior;
     private Object back;
     private ValueCallback<Uri[]> chosen;
     private int saving;
@@ -172,6 +177,7 @@ public final class MainActivity extends Activity {
     /** Android has ended the process of the page, for example because it needed the memory. */
     void restart() {
         Narration.update(this, "null");
+        if (immersive) fullScreen(false);
         layers(false);
         frame.removeAllViews();
         if (page != null) page.destroy();
@@ -241,6 +247,12 @@ public final class MainActivity extends Activity {
             bars = view.getRootWindowInsets().getStableInsets();
             keyboard = all.getSystemWindowInsetBottom();
             if (keyboard <= bars.bottom) keyboard = 0;
+            if (immersive) {
+                DisplayCutout cutout = view.getRootWindowInsets().getDisplayCutout();
+                bars = cutout == null ? Insets.NONE : Insets.of(
+                        cutout.getSafeInsetLeft(), cutout.getSafeInsetTop(),
+                        cutout.getSafeInsetRight(), cutout.getSafeInsetBottom());
+            }
         }
         frame.setPadding(0, 0, 0, keyboard);
         float scale = getResources().getDisplayMetrics().density;
@@ -280,6 +292,26 @@ public final class MainActivity extends Activity {
                                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                                     | (dark ? 0 : light));
+        }
+    }
+
+    /** Swiping from an edge can temporarily show the system bars over the PDF. */
+    void fullScreen(boolean active) {
+        if (immersive == active) return;
+        immersive = active;
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (active) barBehavior = controller.getSystemBarsBehavior();
+            controller.setSystemBarsBehavior(active
+                    ? WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    : barBehavior);
+            if (active) controller.hide(WindowInsets.Type.systemBars());
+            else controller.show(WindowInsets.Type.systemBars());
+        } else {
+            int hide = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+            frame.setSystemUiVisibility(active ? hide : 0);
+            frame.requestApplyInsets();
         }
     }
 
@@ -345,7 +377,17 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         Uri place = result == RESULT_OK && data != null ? data.getData() : null;
         if (request == CHOOSE && chosen != null) {
-            chosen.onReceiveValue(place == null ? null : new Uri[] {place});
+            ArrayList<Uri> files = new ArrayList<>();
+            ClipData clips = result == RESULT_OK && data != null ? data.getClipData() : null;
+            if (clips == null) {
+                if (place != null) files.add(place);
+            } else {
+                for (int i = 0; i < clips.getItemCount(); i++) {
+                    Uri uri = clips.getItemAt(i).getUri();
+                    if (uri != null) files.add(uri);
+                }
+            }
+            chosen.onReceiveValue(files.isEmpty() ? null : files.toArray(new Uri[0]));
             chosen = null;
         } else if (request == SAVE && outgoing != null) {
             if (place == null) app.answer(saving, false, null);
@@ -369,6 +411,7 @@ public final class MainActivity extends Activity {
             Intent intent =
                     new Intent(Intent.ACTION_OPEN_DOCUMENT)
                             .addCategory(Intent.CATEGORY_OPENABLE)
+                            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, wanted.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
                             .setType("application/pdf");
             try {
                 startActivityForResult(intent, CHOOSE);

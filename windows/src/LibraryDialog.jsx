@@ -41,7 +41,7 @@ const texts = ubuntu
       service: 'OneDrive',
     }
 
-export function LibraryDialog({ paper, show, toast, open, setPaper }) {
+export function LibraryDialog({ paper, show, toast, open, editPapers }) {
   const [info, setInfo] = useState(null)
   const [{ folders, files }, catalog] = useState({ folders: [], files: [] })
   const [selected, select] = useState(null)
@@ -139,15 +139,14 @@ export function LibraryDialog({ paper, show, toast, open, setPaper }) {
         name: name.trim() + (kind === 'file' ? '.pdf' : ''),
         kind,
       })
-      const last = read(lastKey(scope), '')
-      if (rel && (last === rel || last.startsWith(rel + '/'))) {
-        const next = path ? path + last.slice(rel.length) : ''
-        save(lastKey(scope), next)
-        if (!next) await show(sample)
-        else
-          setPaper((old) =>
-            old?.info.path === last ? { ...old, info: { ...old.info, path: next } } : old,
-          )
+      if (rel) {
+        editPapers((old) => {
+          const prior = old.info.path
+          if (prior !== rel && !prior?.startsWith(rel + '/')) return old
+          if (!path) return null
+          const next = path + prior.slice(rel.length)
+          return { ...old, info: { ...old.info, path: next }, label: leaf(next).slice(0, -4) }
+        })
       }
       edit(null)
       await refresh()
@@ -241,15 +240,14 @@ export function LibraryDialog({ paper, show, toast, open, setPaper }) {
           Add PDF
           <input
             type="file"
+            multiple
             aria-label="Add PDF"
             accept=".pdf,application/pdf"
             disabled={busy || !!problem}
             onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) {
-                file.destination = folder
-                show(file)
-              }
+              const files = Array.from(e.target.files)
+              for (const file of files) file.destination = folder
+              show(files)
             }}
           />
         </label>

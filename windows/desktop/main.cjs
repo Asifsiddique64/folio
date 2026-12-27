@@ -67,12 +67,11 @@ async function serve(request) {
 
 let win, library
 let ready = false
-let pending
+const pending = []
 // Ubuntu knows PDFs by their content, and a terminal passes names in its current folder.
 function fromArgs(args) {
-  if (!system.ubuntu) return args.find((file) => path.isAbsolute(file) && /\.pdf$/i.test(file))
-  const file = args.find((arg) => !arg.startsWith('-'))
-  return file && path.resolve(file)
+  if (!system.ubuntu) return args.filter((file) => path.isAbsolute(file) && /\.pdf$/i.test(file))
+  return args.filter((arg) => !arg.startsWith('-')).map((file) => path.resolve(file))
 }
 async function readFromExplorer(file) {
   if (!file) return null
@@ -96,21 +95,21 @@ async function readFromExplorer(file) {
   }
   return null
 }
-async function openFromExplorer(file) {
-  if (!file) return
-  if (!ready) {
-    pending = file
-    return
+async function openFromExplorer(files) {
+  if (!ready) return pending.push(...files)
+  for (const file of files) {
+    const data = await readFromExplorer(file)
+    if (data && !win.isDestroyed()) win.webContents.send('paper', data)
   }
-  const data = await readFromExplorer(file)
-  if (data && win && !win.isDestroyed()) win.webContents.send('paper', data)
 }
 
 async function start() {
   app.setAppUserModelId('app.folio.paperreader')
   protocol.handle('folio', serve)
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, answer) => answer(false))
-  session.defaultSession.setPermissionCheckHandler(() => false)
+  const allowed = (wc, permission) =>
+    permission === 'fullscreen' && wc === win?.webContents && wc.getURL() === home
+  session.defaultSession.setPermissionRequestHandler((wc, permission, answer) => answer(allowed(wc, permission)))
+  session.defaultSession.setPermissionCheckHandler(allowed)
   Menu.setApplicationMenu(null)
   win = new BrowserWindow({
     title: 'Folio',
@@ -148,12 +147,15 @@ async function start() {
   win.webContents.on('did-start-loading', () => {
     ready = false
   })
-  ipcMain.handle('ready-for-paper', (event) => {
+  ipcMain.handle('ready-for-paper', async (event) => {
     if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return
+    const papers = []
+    while (pending.length) {
+      const data = await readFromExplorer(pending.shift())
+      if (data) papers.push(data)
+    }
     ready = true
-    const file = pending
-    pending = undefined
-    return readFromExplorer(file)
+    return papers
   })
   win.loadURL(home).catch(() => {
     dialog.showErrorBox('Folio', 'Unable to load the reader. Please reinstall Folio.')
@@ -164,15 +166,15 @@ async function start() {
 const own = app.isPackaged
   ? 0
   : process.argv.findIndex((arg) => path.resolve(arg) === path.resolve(app.getAppPath()))
-const file = fromArgs(process.argv.slice(own + 1))
-if (!app.requestSingleInstanceLock({ file })) {
+const files = fromArgs(process.argv.slice(own + 1))
+if (!app.requestSingleInstanceLock({ files })) {
   app.quit()
 } else {
-  pending = file
-  app.on('second-instance', (_event, _args, _dir, { file } = {}) => {
+  pending.push(...files)
+  app.on('second-instance', (_event, _args, _dir, { files = [] } = {}) => {
     if (win?.isMinimized()) win.restore()
     win?.focus()
-    openFromExplorer(file)
+    openFromExplorer(files)
   })
   app.on('window-all-closed', () => app.quit())
   app

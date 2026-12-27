@@ -106,8 +106,12 @@ try {
   await b.locator('nav button').filter({ hasText: 'Planning' }).click()
   await b.locator('.paperRows .libraryitem:not(.sampleItem) button').filter({ hasText: title }).first().click()
   await b.locator('article .green').first().waitFor()
+  // Leave the first computer on a different tab while the second one adds a mark.
+  await dialog(a)
+  await a.locator('.sampleItem button').first().click()
+  await a.locator('.eyebrow').filter({ hasText: 'Sample paper' }).waitFor()
   await mark(b, 'pink', 1)
-  await refresh(a)
+  await a.getByRole('tab', { name: title }).click()
   await a.locator('article .pink').first().waitFor(synced)
   await a.locator('article .green').first().click()
   await click(a, 'Remove')

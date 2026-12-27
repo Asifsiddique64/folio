@@ -4,7 +4,7 @@ Folio for Android is an ordinary app for phones and tablets with Android 10 or n
 
 ## Install and update
 
-1. Open the [releases](../../../releases) on your phone and tap `Folio-1.5.0-Android.apk`. Chrome warns about every app that does not come from the Play Store. Choose **Download anyway**.
+1. Open the [releases](../../../releases) on your phone and tap `Folio-1.6.0-Android.apk`. Chrome warns about every app that does not come from the Play Store. Choose **Download anyway**.
 2. Tap **Open** when the download has finished. You also find the file in the menu of Chrome under **Downloads**.
 3. The first time, your phone asks whether the browser may install apps. Choose **Only this time**. Older versions of Android show **Settings** instead. Tap it, switch on **Allow from this source** and go back.
 4. Choose **Install**, then **Open**. If Google Play Protect offers to scan the app first, you can do that.
@@ -19,7 +19,8 @@ If Folio asks you to update Android System WebView, tap **Update**. This part of
 
 ## Read
 
-- Tap the file with a plus at the top right and choose a PDF. You can also open or share a PDF in another app and pick Folio. The paper is named after its title.
+- Tap the file with a plus at the top right and choose one or more PDFs. Each opens in a tab. Swipe across the tabs to see more and tap a title to switch papers. You can also open or share a PDF in another app and pick Folio.
+- In **PDF**, tap the diagonal arrows beside Zoom in for full screen. Use Back or the arrows at the top right to exit.
 - **Reader** shows the text in a size that suits your screen. **PDF** shows the original pages. Zoom with two fingers there.
 - Switch on the highlighter and tap a sentence. For a part of a sentence, select the text and choose a color.
 - Tap a sentence to move the narrator there.

@@ -47,6 +47,11 @@ final class Bridge {
         app.main.post(() -> window.theme(dark));
     }
 
+    @JavascriptInterface
+    public void fullScreen(boolean active) {
+        app.main.post(() -> window.fullScreen(active));
+    }
+
     /** Whether the back button has something to close in the page. */
     @JavascriptInterface
     public void layers(boolean open) {
